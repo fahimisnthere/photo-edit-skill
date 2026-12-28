@@ -82,7 +82,7 @@ That works in Claude Code. For every other tool, see [Use it with your AI tool](
 
 1. **Reads your taste.** `taste.md` holds what you have said about past edits, and it beats every general rule.
 2. **Decides per photo.** What is it about, how should it feel, is colour the point or a distraction? It writes the reason down.
-   Gave it [reference photos](#give-it-references)? It uses them as the target.
+   Gave it [reference photos](#give-it-references)? It uses them as the target, and recommends something else if the result is not good.
 3. **Edits.** Crop, light, skin, colour and soft local masks, in LightCraft. Your RAW files are only read, never changed.
 4. **Checks itself.** It compares the edit with the camera's own picture and warns about lost detail, noise and tilt.
 5. **Knows when to stop.** Three rounds at most, then a look at a weaker version. The best one wins, not the newest.
@@ -102,7 +102,9 @@ Use C:\Users\me\Pictures\refs\alley.jpg as the reference. I like its dark shadow
 - **JPG, PNG or a screenshot.** Crop app buttons and borders off a screenshot. Save iPhone HEIC photos as JPG first.
 - **Check `_reference.jpg`.** Your edit is on the left, your references beside it. The agent also gets numbers for brightness, colour and warmth, before and after.
 
-It borrows the light and colour. It cannot turn midday into sunset, and it will tell you when a reference does not suit a photo.
+It borrows the light and colour. It cannot turn midday into sunset, and a photo you love can still be the wrong match for yours.
+
+**If the result is not good, it says so.** You get the version you asked for, plus one it recommends, with the reason. You choose. No reference in mind? Leave it out, and it decides from the photo alone.
 
 ## The eight looks
 
@@ -197,6 +199,7 @@ git -C "$HOME\.claude\skills\photo-edit" pull
 | `_compare.jpg` | Camera, previous version, new version |
 | `_blind.jpg` | Camera and edit in random order |
 | `_reference.jpg` | Your edit beside your reference photos, if you gave any |
+| `your-photo-recommended.jpg` | What the agent would do instead, only if the reference did not work well |
 | `_maskcheck.jpg` | Too bright on purpose, to show bad masks |
 | `_previous` | Every older version, with its settings |
 

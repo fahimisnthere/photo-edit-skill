@@ -38,12 +38,16 @@ For slider names, mask formats, colour-pop and skin numbers, and the precise cut
 
 ## Reference photos
 
-A reference shows what the user means better than words do. It says where to go; this photo decides how far it can go.
+A reference shows what the user means better than words do. It is for when they already know what they want. It is not proof that the result will be good, so follow it, then judge it.
 
 1. **Look at each one** and say in a line what makes it work: light, contrast, colour, crop or mood. If the user said what they like about it ("only the colours"), use only that. If not, take light and colour, and say so. With several, look for what they share; if they pull in different directions, match each photo to the reference closest to it.
-2. **Say what cannot be copied.** Light direction, time of day, weather and what is in the frame are not edits. If the reference depends on one of those, tell the user, and take the part that does fit. If nothing fits a photo, do not force it: decide that photo in the normal way and say why.
+2. **Say what cannot be copied.** Light direction, time of day, weather and what is in the frame are not edits. If the reference depends on one of those, tell the user, and take the part that does fit.
 3. **Put the files in the recipe** as `"refs": ["C:/path/a.jpg"]`, at the top for every photo or inside one photo (`[]` for none). Crop a screenshot to the picture itself first, in a copy, because app bars and borders spoil the numbers. A picture you can see but have no file for can guide you, but cannot be measured.
 4. **Read the result.** The script prints darkest, middle, brightest, colour and warmth: before, now and in the reference. `REF` marks a gap over 5. Close it only if it fits the scene: a night photo should not reach the middle of a beach photo. With several references you get a range; a wide one means they disagree, so passing it proves little. Then open `_reference.jpg` (edit first, references after it); your eyes decide, not the numbers.
+5. **Judge it honestly.** Matching the reference is not the goal; a good photo is. Ask: is the subject still the first thing seen, is skin natural, is detail kept, does the mood suit what is happening, and is it better than the camera's picture and than the edit you would have chosen without the reference? If yes, say so and stop; do not invent an alternative.
+6. **If not, recommend something better.** Keep the reference version, because the user asked for it, and make one version of your own: only the part of the reference that works, or a different direction. Add it to the recipe as a second photo with the same `"raw"` and `"refs"`, a name ending in `-recommended`, and its own `"why"`, so that `_reference.jpg` shows both. Tell the user in plain words what is wrong with the first, what you changed, and which one you would pick. If the real problem is the pair, say which of their other photos suits this reference, or what kind of reference would suit this photo. One recommendation, not a menu.
+
+The user chooses. If they keep the reference version, finish that one without arguing. Either way, log the choice in `taste.md`.
 
 The other checks still count. Skin stays natural and highlights keep detail even if the reference breaks both. A reference beats `taste.md` for this request only; add it to `taste.md` (what they liked, and where the file is) only if they say it is how they want their photos in general.
 
