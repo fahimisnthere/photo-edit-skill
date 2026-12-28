@@ -1,0 +1,13 @@
+{"light": {"contrast": 14, "highlights": -40, "shadows": 4, "whites": 10, "blacks": -10},
+ "color": {"vibrance": 10, "saturation": 0},
+ "mixer": {"yellow": {"hue": -8, "sat": 0, "lum": 0},
+ "green": {"hue": 10, "sat": -20, "lum": -6},
+ "blue": {"hue": -6, "sat": 4, "lum": -4},
+ "purple": {"hue": -10, "sat": -20, "lum": 0}},
+ "grading": {"shadows": {"hue": 215, "sat": 18, "lum": 0},
+ "midtones": {"hue": 215, "sat": 5, "lum": 0},
+ "highlights": {"hue": 40, "sat": 14, "lum": 0},
+ "balance": 0, "blending": 55},
+ "effects": {"clarity": 0, "texture": 4, "dehaze": 4},
+ "detail": {"sharpen_amount": 40, "sharpen_masking": 60, "nr_color": 30, "nr_luminance": 15},
+ "vignette": {"amount": -8, "midpoint": 45, "feather": 75}}

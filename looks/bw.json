@@ -1,0 +1,7 @@
+{"treatment": "bw", "bw_mix": {"red": 5, "orange": 10, "yellow": 5, "green": -5, "aqua": -10, "blue": -20, "purple": 0, "magenta": 0},
+ "light": {"contrast": 18, "highlights": -25, "shadows": 0, "whites": 12, "blacks": -12},
+ "curve": {"master": [{"x": 0, "y": 0.015}, {"x": 0.25, "y": 0.21}, {"x": 0.5, "y": 0.5}, {"x": 0.75, "y": 0.79}, {"x": 1, "y": 0.985}]},
+ "effects": {"clarity": 10, "texture": 6, "dehaze": 0},
+ "detail": {"sharpen_amount": 40, "sharpen_masking": 60, "nr_color": 30, "nr_luminance": 0},
+ "vignette": {"amount": -10, "midpoint": 45, "feather": 75},
+ "grain": {"amount": 28, "size": 28, "roughness": 50}}

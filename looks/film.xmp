@@ -1,0 +1,100 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:Version="15.0"
+   crs:ProcessVersion="11.0"
+   crs:PresetType="Normal"
+   crs:Cluster=""
+   crs:UUID="76EE0B9044575EF19C0BF042061AF0BD"
+   crs:SupportsAmount="True"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="False"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:HasSettings="True"
+   crs:Contrast2012="+12"
+   crs:Highlights2012="-40"
+   crs:Shadows2012="+12"
+   crs:Whites2012="+6"
+   crs:Blacks2012="-4"
+   crs:Vibrance="+8"
+   crs:Saturation="-6"
+   crs:Clarity2012="+8"
+   crs:Texture="+6"
+   crs:HueAdjustmentRed="+4"
+   crs:SaturationAdjustmentRed="-6"
+   crs:LuminanceAdjustmentRed="-6"
+   crs:HueAdjustmentOrange="-2"
+   crs:SaturationAdjustmentOrange="0"
+   crs:LuminanceAdjustmentOrange="+8"
+   crs:HueAdjustmentYellow="-14"
+   crs:SaturationAdjustmentYellow="-8"
+   crs:LuminanceAdjustmentYellow="0"
+   crs:HueAdjustmentGreen="+28"
+   crs:SaturationAdjustmentGreen="-32"
+   crs:LuminanceAdjustmentGreen="-10"
+   crs:HueAdjustmentAqua="+8"
+   crs:SaturationAdjustmentAqua="-22"
+   crs:LuminanceAdjustmentAqua="-4"
+   crs:HueAdjustmentBlue="-26"
+   crs:SaturationAdjustmentBlue="-30"
+   crs:LuminanceAdjustmentBlue="-8"
+   crs:HueAdjustmentPurple="-20"
+   crs:SaturationAdjustmentPurple="-55"
+   crs:LuminanceAdjustmentPurple="0"
+   crs:HueAdjustmentMagenta="+30"
+   crs:SaturationAdjustmentMagenta="-25"
+   crs:LuminanceAdjustmentMagenta="0"
+   crs:SplitToningShadowHue="188"
+   crs:SplitToningShadowSaturation="16"
+   crs:SplitToningHighlightHue="43"
+   crs:SplitToningHighlightSaturation="16"
+   crs:SplitToningBalance="+5"
+   crs:ColorGradeMidtoneHue="36"
+   crs:ColorGradeMidtoneSat="6"
+   crs:ColorGradeMidtoneLum="0"
+   crs:ColorGradeShadowLum="0"
+   crs:ColorGradeHighlightLum="0"
+   crs:ColorGradeBlending="55"
+   crs:ColorGradeGlobalHue="0"
+   crs:ColorGradeGlobalSat="0"
+   crs:ColorGradeGlobalLum="0"
+   crs:Sharpness="45"
+   crs:SharpenEdgeMasking="35"
+   crs:LuminanceSmoothing="8"
+   crs:ColorNoiseReduction="30"
+   crs:PostCropVignetteAmount="-14"
+   crs:PostCropVignetteMidpoint="45"
+   crs:PostCropVignetteFeather="75"
+   crs:PostCropVignetteRoundness="0"
+   crs:PostCropVignetteStyle="1"
+   crs:PostCropVignetteHighlightContrast="0"
+   crs:GrainAmount="18"
+   crs:GrainSize="25"
+   crs:GrainFrequency="50"
+   crs:ToneCurveName2012="Custom">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Photo Edit Film</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">Photo Edit</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:ToneCurvePV2012>
+    <rdf:Seq>
+     <rdf:li>0, 9</rdf:li>
+     <rdf:li>56, 48</rdf:li>
+     <rdf:li>128, 130</rdf:li>
+     <rdf:li>199, 207</rdf:li>
+     <rdf:li>255, 246</rdf:li>
+    </rdf:Seq>
+   </crs:ToneCurvePV2012>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>

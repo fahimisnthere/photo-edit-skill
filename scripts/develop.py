@@ -1,0 +1,265 @@
+"""Develop RAW or JPG photos with LightCraft from a recipe file. The originals are only read, never copied or changed.
+
+usage: python develop.py RECIPES.json OUTDIR [photo-id ...]
+       python develop.py --pullback RECIPES.json OUTDIR [photo-id ...]
+       python develop.py --selftest
+
+RECIPES.json: {"raw_dir": "D:/DCIM/100MSDCF", "photos": {"_DSC5529": {
+    "name": "01-temple", "look": "film", "why": "hazy reflection, soft light, should feel like a memory", "wb": [150, -14], "crop": [0, 0.12, 0.88, 0.90],
+    "light": {"exposure": 0.85}, "masks": [{"oval": [0.26, 0.45, 0.28, 0.5], "exposure": 0.6}]}}}
+crop is [left, top, right, bottom] as fractions of the frame, any shape. "size" (long edge in pixels) is optional; without it the photo keeps full resolution.
+wb is a shift from the camera's own white balance. "look" is a file name in looks/, chosen per photo (null starts from zero); everything else is added on top of it. "why" is a note for people.
+"strength" (default 1) scales colour, effects, contrast and masks together; exposure, curve and white balance stay. "angle" levels the photo.
+Writes OUTDIR/<name>.jpg, _grid.jpg, _compare.jpg (camera's own picture | previous | new), _blind.jpg (camera and new in random order, answers in
+_settings/_blind_answers.txt), _maskcheck.jpg; the previous version and its settings go to OUTDIR/_previous. Prints what the edit lost against an untouched render.
+--pullback changes no finished photo; it writes _pullback.jpg (now | 15% weaker).
+"""
+import copy, io, json, random, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from PIL import Image, ImageChops, ImageEnhance, ImageOps
+
+CLI = shutil.which("lightcraft-cli") or r"C:\Program Files\ArtCraft\LightCraft\lightcraft-cli.exe"
+LOOKS = Path(__file__).parent.parent / "looks"
+OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength"}
+STYLE = ("color", "mixer", "bw_mix", "grading", "effects", "calibration", "vignette", "grain")
+NOT_AMOUNTS = {"balance", "blending", "size", "roughness", "midpoint", "feather"}
+
+
+def merge(a, b):
+    for k, v in b.items():
+        a[k] = merge(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
+    return a
+
+
+def mask(i, m):
+    if "components" in m:  # already a full LightCraft mask
+        return {"on_photo": True, "visible": True, "invert": False, "name": "mask", **m, "id": i}
+    m = dict(m)
+    (cx, cy, rx, ry), feather, outside = m.pop("oval"), m.pop("feather", 85), m.pop("outside", False)
+    shape = {"kind": "radial", "angle": 0.0, "center": {"x": cx, "y": cy}, "rx": rx, "ry": ry, "feather": feather, "invert": False}
+    return {"id": i, "name": m.pop("name", "outside" if outside else "subject"), "adjust": {"amount": 100.0, **m}, "invert": outside,
+            "visible": True, "on_photo": True, "components": [{"op": "add", "invert": False, "shape": shape}]}
+
+
+def weaken(d, k, keep=NOT_AMOUNTS):
+    return {n: weaken(v, k, keep) if isinstance(v, dict) else v * k if type(v) in (int, float) and n not in keep else v for n, v in d.items()}
+
+
+def settings(p, as_shot):
+    names = sorted(f.stem for f in LOOKS.glob("*.json"))
+    if "look" not in p or p["look"] not in [None, *names]:
+        sys.exit(f"choose a look for {p.get('name', 'this photo')}: {', '.join(names)}, or null")
+    s = json.loads((LOOKS / f"{p['look']}.json").read_text()) if p["look"] else {}
+    merge(s, copy.deepcopy({k: v for k, v in p.items() if k not in OURS}))
+    if "wb" in p:
+        s["wb"] = {"mode": "custom", "scale": "kelvin", "temp": as_shot[0] + p["wb"][0], "tint": as_shot[1] + p["wb"][1]}
+    x0, y0, x1, y1 = p.get("crop", [0, 0, 1, 1])
+    assert 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1, f"crop is outside the frame: {p['crop']}"
+    s["crop"] = {"flip_v": p.get("flip_v", False), "geometry": {"angle": p.get("angle", 0.0), "rect": {"x0": x0, "y0": y0, "x1": x1, "y1": y1}}}
+    s["masks"] = [mask(i + 1, m) for i, m in enumerate(p.get("masks", []))]
+    if (k := p.get("strength", 1)) != 1:
+        for part in STYLE:
+            if part in s:
+                s[part] = weaken(s[part], k, NOT_AMOUNTS | {"hue"} if part == "grading" else NOT_AMOUNTS)
+        if "contrast" in s.get("light", {}):
+            s["light"]["contrast"] *= k
+        for m in s["masks"]:
+            m["adjust"] = weaken(m["adjust"], k, {"amount"})
+    return s
+
+
+def cli(*args):
+    if not Path(CLI).is_file():
+        sys.exit("LightCraft not found. Install it (winget install -e --id ArtCraft.LightCraft) or put lightcraft-cli on your PATH.")
+    r = subprocess.run([CLI, *map(str, args)], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit(f"LightCraft failed: {r.stderr.strip() or r.stdout.strip()[-600:]}")
+    return r.stdout
+
+
+def inspect(raw):
+    photo, level = [json.loads(line)["result"] for line in cli("run", "--import", raw, "photo.inspect", "crop.autoStraighten").splitlines()[-2:]]
+    return photo["as_shot_wb"] or [6500, 0], (photo.get("meta") or {}).get("iso") or 0, level.get("angle", 0)  # a JPG has no white balance: 6500/0 is neutral
+
+
+def camera_picture(raw, p):
+    """The camera's own version of the photo (for a RAW, the biggest JPEG stored inside it), cropped like the edit. None if there is none."""
+    im = None
+    if raw.suffix.lower() in (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"):
+        im = ImageOps.exif_transpose(Image.open(raw))
+    else:
+        with open(raw, "rb") as f:
+            data = f.read(8_000_000)  # shortcut: Sony keeps it near the start; read more if another camera shows no picture
+        at = data.find(b"\xff\xd8\xff")
+        while at >= 0:
+            try:
+                found = Image.open(io.BytesIO(data[at:]))
+                if im is None or found.width > im.width:
+                    found.load()
+                    im = found
+            except OSError:
+                pass
+            at = data.find(b"\xff\xd8\xff", at + 3)
+        if im:
+            tags = Image.Exif()
+            tags.load(data)  # the RAW's own tags; the stored JPEG does not say which way up it is
+            turn = {3: Image.Transpose.ROTATE_180, 6: Image.Transpose.ROTATE_270, 8: Image.Transpose.ROTATE_90}.get(tags.get(274))
+            im = im.transpose(turn) if turn is not None else im
+    if im is None:
+        return None
+    im = ImageOps.flip(im) if p.get("flip_v") else im
+    x0, y0, x1, y1 = p.get("crop", [0, 0, 1, 1])
+    return im.convert("RGB").crop((int(x0 * im.width), int(y0 * im.height), int(x1 * im.width), int(y1 * im.height)))
+
+
+def lost(im):
+    """Percent of the picture that is pure black and pure white, where no detail is left."""
+    im = im.copy()
+    im.thumbnail((1200, 1200))
+    r, g, b = im.split()
+    n = im.width * im.height / 100
+    return sum(ImageChops.lighter(ImageChops.lighter(r, g), b).histogram()[:3]) / n, sum(ImageChops.darker(ImageChops.darker(r, g), b).histogram()[254:]) / n
+
+
+def report(name, p, s, iso, tilt, untouched, new):
+    black, white = lost(new)
+    noise = s.get("detail", {}).get("nr_luminance", 0)
+    print(f"{name}: pure black {black:.1f}%, pure white {white:.1f}%, ISO {iso:.0f}, noise reduction {noise}")
+    # against an untouched render, not the camera's picture: LightCraft draws near-blacks darker than the camera even with no edit
+    ub, uw = lost(untouched)
+    if black > ub + 3:
+        print(f"  CHECK blacks: only {ub:.1f}% before the edit. Ease contrast, blacks or the dark end of the curve, or say why this photo wants it.")
+    if white > uw + .5:
+        print(f"  CHECK whites: only {uw:.1f}% before the edit. Lower exposure, whites or the bright end of the curve.")
+    if iso >= 1000 and noise < 30:
+        print("  CHECK noise: zoom to 100% on a dark, smooth area. If it is speckled, try nr_luminance 40 to 50.")
+    if "angle" not in p and abs(tilt) >= 1:
+        print(f'  CHECK level: may lean. Try "angle": {tilt:.1f} and look; the guess is often wrong, so set "angle": 0 if the photo is fine as it is.')
+
+
+def source(pid, p, raw_dir):
+    raw = Path(p["raw"]) if "raw" in p else Path(raw_dir) / f"{pid}.ARW"
+    if not raw.is_file():
+        sys.exit(f"RAW not found: {raw} (is the card in?)")
+    return raw
+
+
+def render(raw, s, j, new, size=None):
+    j.write_text(json.dumps(s, indent=1))
+    cli("render", raw, "-o", new, "--settings", j, *(["--size", size] if size else []), "--quality", 95, "--opt", "sharpen=screen", "--opt", "colorSpace=srgb")
+
+
+def develop(pid, p, raw_dir, out, tmp):
+    raw, name = source(pid, p, raw_dir), p.get("name", pid)
+    as_shot, iso, tilt = inspect(raw)
+    s = settings(p, as_shot)
+    j, new = tmp / f"{name}-new.json", tmp / f"{name}.jpg"
+    render(raw, s, j, new, p.get("size"))
+    untouched = tmp / f"{name}-untouched.jpg"
+    render(raw, {"crop": s["crop"]}, tmp / f"{name}-untouched.json", untouched, 1200)
+    final, kept, prev = out / f"{name}.jpg", tmp / f"{name}.json", None
+    if final.exists():
+        (out / "_previous").mkdir(exist_ok=True)
+        n = 1
+        while (prev := out / "_previous" / f"{name}-v{n}.jpg").exists():
+            n += 1
+        shutil.move(final, prev)
+        if kept.exists():
+            shutil.move(kept, prev.with_suffix(".json"))
+    shutil.move(new, final)
+    j.replace(kept)
+    return final, prev, camera_picture(raw, p), (name, p, s, iso, tilt, rgb(untouched))
+
+
+def pullback(pid, p, raw_dir, out, tmp):
+    raw, name = source(pid, p, raw_dir), p.get("name", pid)
+    now, weaker = out / f"{name}.jpg", tmp / f"{name}-weaker.jpg"
+    if not now.is_file():
+        sys.exit(f"{now} does not exist yet; develop it first")
+    render(raw, settings({**p, "strength": p.get("strength", 1) * .85}, inspect(raw)[0]), tmp / f"{name}-weaker.json", weaker, 1600)
+    return now, weaker
+
+
+def sheet(images, cols, cell, path):
+    w, h = cell
+    g = Image.new("RGB", (cols * (w + 12) - 12, -(-len(images) // cols) * (h + 12) - 12), "white")
+    for i, im in enumerate(images):
+        if im is None:
+            continue
+        im = ImageOps.contain(im, cell)
+        g.paste(im, ((i % cols) * (w + 12) + (w - im.width) // 2, (i // cols) * (h + 12) + (h - im.height) // 2))
+    g.save(path, quality=92)
+
+
+def rgb(f):
+    return Image.open(f).convert("RGB")
+
+
+def main(recipes, out, ids, weaker=False):
+    r, out = json.loads(Path(recipes).read_text(encoding="utf-8")), Path(out).resolve()
+    ids = ids or list(r["photos"])
+    for i in ids:
+        src = Path(r["photos"][i].get("raw", r.get("raw_dir", "."))).resolve()
+        if out == src or src in out.parents or out == src.parent:
+            sys.exit(f"OUTDIR is inside the RAW folder ({src}); pick another place")
+    tmp = out / "_settings"
+    tmp.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(3) as ex:
+        done = list(ex.map(lambda i: (pullback if weaker else develop)(i, r["photos"][i], r.get("raw_dir", "."), out, tmp), ids))
+    if weaker:
+        sheet([rgb(f) for pair in done for f in pair], 2, (900, 900), out / "_pullback.jpg")
+        return print(out / "_pullback.jpg", "(now | 15% weaker)")
+    blind, answers = [], []
+    for f, _, cam, facts in done:
+        print(f, Image.open(f).size)
+        report(*facts, rgb(f))
+        if cam:
+            first = random.random() < .5
+            blind += [cam, rgb(f)] if first else [rgb(f), cam]
+            answers.append(f"{facts[0]}: the edit is on the {'right' if first else 'left'}")
+    sheet([rgb(f) for f in sorted(out.glob("[!_]*.jpg"))], 3, (560, 560), out / "_grid.jpg")
+    before = any(old for _, old, _, _ in done)
+    sheet([im for new, old, cam, _ in done for im in ([cam, rgb(old) if old else None, rgb(new)] if before else [cam, rgb(new)])], 3 if before else 2, (700, 700), out / "_compare.jpg")
+    if blind:
+        sheet(blind, 2, (900, 900), out / "_blind.jpg")
+        (tmp / "_blind_answers.txt").write_text("\n".join(answers), encoding="utf-8")
+    # brighter and over-coloured on purpose: halos, blobs and mask edges show up here first
+    sheet([ImageEnhance.Color(ImageOps.contain(rgb(f), (900, 900)).point(lambda v: int(255 * (v / 255) ** .45))).enhance(1.8) for f, *_ in done],
+          min(2, len(done)), (900, 900), out / "_maskcheck.jpg")
+
+
+def selftest():
+    p = {"look": "film", "wb": [100, -10], "crop": [0, .1, .5, .9], "color": {"vibrance": 20}, "masks": [{"oval": [.5, .5, .1, .2], "exposure": .4}, {"oval": [.5, .5, .3, .3], "outside": True, "saturation": -20}]}
+    s = settings(p, [5000, 10])
+    assert (s["wb"]["temp"], s["wb"]["tint"]) == (5100, 0)
+    assert s["color"] == {"vibrance": 20, "saturation": -6}, "recipe must add to the look, not replace it"
+    assert [m["invert"] for m in s["masks"]] == [False, True] and s["masks"][0]["adjust"] == {"amount": 100.0, "exposure": .4}
+    half = settings({**p, "strength": .5}, [5000, 10])
+    assert half["color"]["vibrance"] == 10 and half["masks"][0]["adjust"] == {"amount": 100.0, "exposure": .2}
+    assert half["grading"]["shadows"] == {"hue": 188, "sat": 8, "lum": 0} and half["wb"] == s["wb"] and half["curve"] == s["curve"], "strength must not shift hues, light or white balance"
+    dark = Image.new("RGB", (100, 100), (1, 1, 1))
+    dark.paste((255, 255, 255), (0, 0, 25, 100))
+    assert lost(dark) == (75, 25)
+    assert "oval" in p["masks"][0] and "mixer" not in settings({"look": None}, None)
+    try:
+        settings({"name": "x"}, None)
+        raise AssertionError("a recipe without a look was accepted")
+    except SystemExit:
+        pass
+    try:
+        settings({"look": None, "crop": [0, 0, 1.2, 1]}, None)
+    except AssertionError:
+        print("selftest ok")
+    else:
+        sys.exit("a crop outside the frame was accepted")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+    else:
+        args = [a for a in sys.argv[1:] if a != "--pullback"]
+        if len(args) < 2:
+            sys.exit(__doc__)
+        main(args[0], args[1], args[2:], "--pullback" in sys.argv)
