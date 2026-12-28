@@ -9,6 +9,7 @@ RECIPES.json: {"raw_dir": "D:/DCIM/100MSDCF", "photos": {"_DSC5529": {
     "light": {"exposure": 0.85}, "masks": [{"oval": [0.26, 0.45, 0.28, 0.5], "exposure": 0.6}]}}}
 crop is [left, top, right, bottom] as fractions of the frame, any shape. "size" (long edge in pixels) is optional; without it the photo keeps full resolution.
 wb is a shift from the camera's own white balance. "look" is a file name in looks/, chosen per photo (null starts from zero); everything else is added on top of it. "why" is a note for people.
+"refs" (optional) is a list of reference photos, for all photos or inside one photo ([] for none). Each edit is then measured against them and shown beside them in _reference.jpg.
 "strength" (default 1) scales colour, effects, contrast and masks together; exposure, curve and white balance stay. "angle" levels the photo.
 Writes OUTDIR/<name>.jpg, _grid.jpg, _compare.jpg (camera's own picture | previous | new), _blind.jpg (camera and new in random order, answers in
 _settings/_blind_answers.txt), _maskcheck.jpg; the previous version and its settings go to OUTDIR/_previous. Prints what the edit lost against an untouched render.
@@ -17,11 +18,11 @@ _settings/_blind_answers.txt), _maskcheck.jpg; the previous version and its sett
 import copy, io, json, random, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from PIL import Image, ImageChops, ImageEnhance, ImageOps
+from PIL import Image, ImageChops, ImageEnhance, ImageOps, ImageStat
 
 CLI = shutil.which("lightcraft-cli") or r"C:\Program Files\ArtCraft\LightCraft\lightcraft-cli.exe"
 LOOKS = Path(__file__).parent.parent / "looks"
-OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength"}
+OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength", "refs"}
 STYLE = ("color", "mixer", "bw_mix", "grading", "effects", "calibration", "vignette", "grain")
 NOT_AMOUNTS = {"balance", "blending", "size", "roughness", "midpoint", "feather"}
 
@@ -122,6 +123,45 @@ def lost(im):
     return sum(ImageChops.lighter(ImageChops.lighter(r, g), b).histogram()[:3]) / n, sum(ImageChops.darker(ImageChops.darker(r, g), b).histogram()[254:]) / n
 
 
+MEASURES = ("darkest", "middle", "brightest", "colour", "warm darks", "warm lights")
+
+
+def measure(im):
+    """Six numbers for the light and colour of a picture, 0 to 100 (warm: red minus blue, so below 0 is cool)."""
+    im = im.copy()
+    im.thumbnail((400, 400))
+    grey, (r, g, b) = im.convert("L"), im.split()
+    levels = sorted(grey.tobytes())
+    at = lambda part: levels[int(part * (len(levels) - 1))]
+    strongest, weakest = ImageChops.lighter(ImageChops.lighter(r, g), b), ImageChops.darker(ImageChops.darker(r, g), b)
+    third, two_thirds = at(1 / 3), at(2 / 3)
+    warm = lambda where: ImageStat.Stat(r, where).mean[0] - ImageStat.Stat(b, where).mean[0]
+    numbers = (at(.02), at(.5), at(.98), ImageStat.Stat(ImageChops.subtract(strongest, weakest)).mean[0],
+               warm(grey.point(lambda v: 255 * (v <= third))), warm(grey.point(lambda v: 255 * (v >= two_thirds))))
+    return [round(n / 2.55) for n in numbers]
+
+
+def against(untouched, new, refs):
+    """Lines that show where the edit stands next to the references; several references give a range."""
+    before, now, wanted = measure(untouched), measure(new), list(zip(*map(measure, refs)))
+    lines = []
+    for what, b, n, w in zip(MEASURES, before, now, wanted):
+        low, high = min(w), max(w)
+        off = f"  REF {low - n} below" if n < low - 5 else f"  REF {n - high} above" if n > high + 5 else ""
+        lines.append(f"  {what:<12} before {b:>3}  now {n:>3}  reference {low if low == high else f'{low} to {high}'}{off}")
+    return lines
+
+
+def reference(f):
+    try:
+        im = camera_picture(Path(f), {})
+    except OSError:
+        im = None
+    if im is None:
+        sys.exit(f"cannot use the reference photo {f}: it is missing, or a type this script cannot read (save it as JPG or PNG)")
+    return im  # shortcut: colour profiles are ignored, so a wide-colour phone photo measures a little too dull; convert with ImageCms if that matters
+
+
 def report(name, p, s, iso, tilt, untouched, new):
     black, white = lost(new)
     noise = s.get("detail", {}).get("nr_luminance", 0)
@@ -203,6 +243,7 @@ def main(recipes, out, ids, weaker=False):
         src = Path(r["photos"][i].get("raw", r.get("raw_dir", "."))).resolve()
         if out == src or src in out.parents or out == src.parent:
             sys.exit(f"OUTDIR is inside the RAW folder ({src}); pick another place")
+    refs = {} if weaker else {i: [reference(f) for f in r["photos"][i].get("refs", r.get("refs", []))] for i in ids}  # before rendering, so a wrong path fails at once
     tmp = out / "_settings"
     tmp.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(3) as ex:
@@ -211,9 +252,11 @@ def main(recipes, out, ids, weaker=False):
         sheet([rgb(f) for pair in done for f in pair], 2, (900, 900), out / "_pullback.jpg")
         return print(out / "_pullback.jpg", "(now | 15% weaker)")
     blind, answers = [], []
-    for f, _, cam, facts in done:
+    for i, (f, _, cam, facts) in zip(ids, done):
         print(f, Image.open(f).size)
         report(*facts, rgb(f))
+        if refs[i]:
+            print(*against(facts[-1], rgb(f), refs[i]), sep="\n")
         if cam:
             first = random.random() < .5
             blind += [cam, rgb(f)] if first else [rgb(f), cam]
@@ -221,6 +264,8 @@ def main(recipes, out, ids, weaker=False):
     sheet([rgb(f) for f in sorted(out.glob("[!_]*.jpg"))], 3, (560, 560), out / "_grid.jpg")
     before = any(old for _, old, _, _ in done)
     sheet([im for new, old, cam, _ in done for im in ([cam, rgb(old) if old else None, rgb(new)] if before else [cam, rgb(new)])], 3 if before else 2, (700, 700), out / "_compare.jpg")
+    if most := max(map(len, refs.values())):
+        sheet([im for i, (f, *_) in zip(ids, done) if refs[i] for im in [rgb(f), *refs[i], *[None] * (most - len(refs[i]))]], most + 1, (700, 700), out / "_reference.jpg")
     if blind:
         sheet(blind, 2, (900, 900), out / "_blind.jpg")
         (tmp / "_blind_answers.txt").write_text("\n".join(answers), encoding="utf-8")
@@ -241,6 +286,11 @@ def selftest():
     dark = Image.new("RGB", (100, 100), (1, 1, 1))
     dark.paste((255, 255, 255), (0, 0, 25, 100))
     assert lost(dark) == (75, 25)
+    warm, cool = Image.new("RGB", (90, 90), (200, 150, 100)), Image.new("RGB", (90, 90), (40, 60, 90))
+    assert measure(warm)[3:] == [39, 39, 39] and measure(cool)[4] == -20
+    assert not any("REF" in line for line in against(cool, warm, [warm])), "a photo must match itself"
+    assert "REF 40 below" in against(warm, cool, [warm])[1] and "REF" not in against(cool, warm, [cool, warm])[1]
+    assert "refs" not in settings({"look": None, "refs": ["x.jpg"]}, None)
     assert "oval" in p["masks"][0] and "mixer" not in settings({"look": None}, None)
     try:
         settings({"name": "x"}, None)

@@ -1,6 +1,6 @@
 ---
 name: photo-edit
-description: Pick, crop, colour-edit and retouch real photos (RAW or JPG) with LightCraft, deciding for each photo which edit suits it (natural, vivid, film, golden, dark, night, soft, or black and white). Use whenever the user wants a photo edited, graded, cropped, brightened or made "aesthetic", wants skin tone fixed, colours to pop, grain, masking, a before/after, or a photo set or grid for Instagram, or mentions LightCraft, Lightroom, a preset, ARW/RAW files or photos on an SD card, even if they name no tool. Not for video, illustrations or generating images.
+description: Pick, crop, colour-edit and retouch real photos (RAW or JPG) with LightCraft, deciding for each photo which edit suits it (natural, vivid, film, golden, dark, night, soft, or black and white). Use whenever the user wants a photo edited, graded, cropped, brightened or made "aesthetic", wants skin tone fixed, colours to pop, grain, masking, a before/after, or a photo set or grid for Instagram, or gives a reference photo ("make it look like this"), or mentions LightCraft, Lightroom, a preset, ARW/RAW files or photos on an SD card, even if they name no tool. Not for video, illustrations or generating images.
 ---
 
 # Photo edit
@@ -19,6 +19,7 @@ Edit photos the way a careful photographer would: look at the photo, decide what
 1. **Choose.** View the camera previews on a contact sheet. Prefer one clear subject, good light and a gesture. A set needs variety: people, places, detail, night, wide and close. Say why the weak ones are out, including the user's own picks when one is weak.
 2. **Frame.** Crop to what the photo needs, at any shape; do not cut to an Instagram size unless asked. Cut only what weakens the picture (dead space, a distracting edge, a half person), keep hands, feet and the thing the subject is looking at, and stop there. If the surroundings tell the story, keep the full frame. Try two or three crops side by side when unsure, and say in a few words why you chose one. If a horizon, wall or pole looks tilted, level it with `"angle"`; the script suggests a number, but its guess is often wrong, so keep it only if the result looks right.
 3. **Decide.** Read `references/deciding.md` and answer its questions for this photo. Pick a starting look from `looks/`, or none, and write the reason in the recipe as `"why"`. The script refuses a photo with no look chosen, so that nothing gets a style by default. Unsure between two: render both small and compare. RAW files often need brightening (the Sony photos this was built on took up to +1.1 exposure), but judge each photo.
+   If the user gave reference photos, follow "Reference photos" below before choosing.
 4. **Skin.** Zoom in on faces and hands. Fix skin before adding colour.
 5. **Colour and light.** Push colour only where colour is the subject. Then guide the eye: subject slightly brighter, distractions darker and quieter. The look alone is never the finished edit.
 6. **Check** the list below and fix, following "When to stop". Then show the user a before/after.
@@ -31,9 +32,22 @@ Edit photos the way a careful photographer would: look at the photo, decide what
 python <this skill's folder>/scripts/develop.py RECIPES.json OUTDIR [photo-id ...]
 ```
 
-The docstring in the script shows the recipe format. It writes the JPGs, `_grid.jpg` (all photos, uncut, in their own shapes), `_compare.jpg` (camera's own picture | previous | new), `_blind.jpg` and `_maskcheck.jpg`. It also prints `CHECK` lines about lost blacks and whites, noise and tilt: act on each one or say why not. Naming only one id re-renders only that photo. Full size takes about half a minute per photo, so put `"size": 1600` in the recipe while trying things and remove it for the final. Keep the recipe file next to the results so later changes are one-line edits.
+The docstring in the script shows the recipe format. It writes the JPGs, `_grid.jpg` (all photos, uncut, in their own shapes), `_compare.jpg` (camera's own picture | previous | new), `_blind.jpg`, `_maskcheck.jpg` and, with references, `_reference.jpg`. It also prints `CHECK` lines about lost blacks and whites, noise and tilt: act on each one or say why not. Naming only one id re-renders only that photo. Full size takes about half a minute per photo, so put `"size": 1600` in the recipe while trying things and remove it for the final. Keep the recipe file next to the results so later changes are one-line edits.
 
 For slider names, mask formats, colour-pop and skin numbers, and the precise cut-out method, read `references/settings.md`. `examples/` holds the full settings of 12 finished photos; start from the one with the closest light. `examples/decisions.json` is a recipe with six very different photos and the reason for each edit.
+
+## Reference photos
+
+A reference shows what the user means better than words do. It says where to go; this photo decides how far it can go.
+
+1. **Look at each one** and say in a line what makes it work: light, contrast, colour, crop or mood. If the user said what they like about it ("only the colours"), use only that. If not, take light and colour, and say so. With several, look for what they share; if they pull in different directions, match each photo to the reference closest to it.
+2. **Say what cannot be copied.** Light direction, time of day, weather and what is in the frame are not edits. If the reference depends on one of those, tell the user, and take the part that does fit. If nothing fits a photo, do not force it: decide that photo in the normal way and say why.
+3. **Put the files in the recipe** as `"refs": ["C:/path/a.jpg"]`, at the top for every photo or inside one photo (`[]` for none). Crop a screenshot to the picture itself first, in a copy, because app bars and borders spoil the numbers. A picture you can see but have no file for can guide you, but cannot be measured.
+4. **Read the result.** The script prints darkest, middle, brightest, colour and warmth: before, now and in the reference. `REF` marks a gap over 5. Close it only if it fits the scene: a night photo should not reach the middle of a beach photo. With several references you get a range; a wide one means they disagree, so passing it proves little. Then open `_reference.jpg` (edit first, references after it); your eyes decide, not the numbers.
+
+The other checks still count. Skin stays natural and highlights keep detail even if the reference breaks both. A reference beats `taste.md` for this request only; add it to `taste.md` (what they liked, and where the file is) only if they say it is how they want their photos in general.
+
+References are optional: never hold up an edit to ask for one. Do ask when the user has turned down the style of a photo twice, because one example then saves more guessing. For a link, ask for the file or a screenshot. References are often other people's photos, so keep them and `_reference.jpg` out of anything that is posted or pushed.
 
 ## Check before showing
 

@@ -82,10 +82,27 @@ That works in Claude Code. For every other tool, see [Use it with your AI tool](
 
 1. **Reads your taste.** `taste.md` holds what you have said about past edits, and it beats every general rule.
 2. **Decides per photo.** What is it about, how should it feel, is colour the point or a distraction? It writes the reason down.
+   Gave it [reference photos](#give-it-references)? It uses them as the target.
 3. **Edits.** Crop, light, skin, colour and soft local masks, in LightCraft. Your RAW files are only read, never changed.
 4. **Checks itself.** It compares the edit with the camera's own picture and warns about lost detail, noise and tilt.
 5. **Knows when to stop.** Three rounds at most, then a look at a weaker version. The best one wins, not the newest.
 6. **Remembers.** What you say about the result goes back into `taste.md`.
+
+## Give it references
+
+Words like "moody" or "clean" mean different things to different people. A photo you like shows what you mean, so the edit gets closer to it sooner.
+
+```text
+/photo-edit Edit D:\DCIM\100MSDCF\DSC01234.ARW.
+Use C:\Users\me\Pictures\refs\alley.jpg as the reference. I like its dark shadows and warm lights, not the crop.
+```
+
+- **One to three photos is plenty.** Pick ones with similar light to yours: a night photo for a night photo.
+- **Say what you like about each:** the colours, the light, the crop or the mood.
+- **JPG, PNG or a screenshot.** Crop app buttons and borders off a screenshot. Save iPhone HEIC photos as JPG first.
+- **Check `_reference.jpg`.** Your edit is on the left, your references beside it. The agent also gets numbers for brightness, colour and warmth, before and after.
+
+It borrows the light and colour. It cannot turn midday into sunset, and it will tell you when a reference does not suit a photo.
 
 ## The eight looks
 
@@ -179,6 +196,7 @@ git -C "$HOME\.claude\skills\photo-edit" pull
 | `_grid.jpg` | All finished photos together |
 | `_compare.jpg` | Camera, previous version, new version |
 | `_blind.jpg` | Camera and edit in random order |
+| `_reference.jpg` | Your edit beside your reference photos, if you gave any |
 | `_maskcheck.jpg` | Too bright on purpose, to show bad masks |
 | `_previous` | Every older version, with its settings |
 
