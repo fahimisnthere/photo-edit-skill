@@ -1,6 +1,6 @@
 ---
 name: photo-edit
-description: Pick, crop, colour-edit and retouch real photos (RAW or JPG) with LightCraft, deciding for each photo which edit suits it (natural, vivid, film, golden, dark, night, soft, or black and white). Use whenever the user wants a photo edited, graded, cropped, brightened or made "aesthetic", wants skin tone fixed, colours to pop, grain, masking, a before/after, or a photo set or grid for Instagram, or gives a reference photo ("make it look like this"), or mentions LightCraft, Lightroom, a preset, ARW/RAW files or photos on an SD card, even if they name no tool. Not for video, illustrations or generating images.
+description: Pick, crop, colour-edit and retouch real photos (RAW or JPG) with LightCraft, deciding for each photo which edit suits it (natural, vivid, film, golden, dark, night, soft, or black and white). Use whenever the user wants a photo edited, graded, cropped, brightened or made "aesthetic", wants skin tone fixed, colours to pop, grain, masking, a before/after, or a photo set or grid for Instagram, or gives a reference photo ("make it look like this"), names a photographer, film or famous preset to copy, has a LUT (.cube) or preset file, or mentions LightCraft, Lightroom, a preset, ARW/RAW files or photos on an SD card, even if they name no tool. Not for video, illustrations or generating images.
 ---
 
 # Photo edit
@@ -19,7 +19,7 @@ Edit photos the way a careful photographer would: look at the photo, decide what
 1. **Choose.** View the camera previews on a contact sheet. Prefer one clear subject, good light and a gesture. A set needs variety: people, places, detail, night, wide and close. Say why the weak ones are out, including the user's own picks when one is weak.
 2. **Frame.** Crop to what the photo needs, at any shape; do not cut to an Instagram size unless asked. Cut only what weakens the picture (dead space, a distracting edge, a half person), keep hands, feet and the thing the subject is looking at, and stop there. If the surroundings tell the story, keep the full frame. Try two or three crops side by side when unsure, and say in a few words why you chose one. If a horizon, wall or pole looks tilted, level it with `"angle"`; the script suggests a number, but its guess is often wrong, so keep it only if the result looks right.
 3. **Decide.** Read `references/deciding.md` and answer its questions for this photo. Pick a starting look from `looks/`, or none, and write the reason in the recipe as `"why"`. The script refuses a photo with no look chosen, so that nothing gets a style by default. Unsure between two: render both small and compare. RAW files often need brightening (the Sony photos this was built on took up to +1.1 exposure), but judge each photo.
-   If the user gave reference photos, follow "Reference photos" below before choosing.
+   If the user gave reference photos, follow "Reference photos" below before choosing. For a famous look, preset or LUT, follow "Famous looks, presets and LUTs".
 4. **Skin.** Zoom in on faces and hands. Fix skin before adding colour.
 5. **Colour and light.** Push colour only where colour is the subject. Then guide the eye: subject slightly brighter, distractions darker and quieter. The look alone is never the finished edit.
 6. **Check** the list below and fix, following "When to stop". Then show the user a before/after.
@@ -52,6 +52,15 @@ The user chooses. If they keep the reference version, finish that one without ar
 The other checks still count. Skin stays natural and highlights keep detail even if the reference breaks both. A reference beats `taste.md` for this request only; add it to `taste.md` (what they liked, and where the file is) only if they say it is how they want their photos in general.
 
 References are optional: never hold up an edit to ask for one. Do ask when the user has turned down the style of a photo twice, because one example then saves more guessing. For a link, ask for the file or a screenshot. References are often other people's photos, so keep them and `_reference.jpg` out of anything that is posted or pushed.
+
+## Famous looks, presets and LUTs
+
+1. **Do they have the file?** If yes, use the real thing: `"preset": "C:/path/file.xmp"` in the recipe (.xmp, .lrtemplate, .lcpreset or .cube), with `"preset_amount"` from 0 to 200. Correct exposure and white balance in the recipe as usual; it goes on top. The script says what LightCraft could not carry over. Lightroom film profiles often do not come along, so compare with the seller's own pictures before calling it the same look. A LUT made for flat video footage (S-Log, V-Log, LogC, C-Log) is far too strong on a photo: say so, then lower the amount or ask for the Rec.709 version.
+2. **No file?** Recreate the look. Start from `references/famous-looks.md`. If it is not there, look at several public pictures by that person, write down what they share (darkest and brightest tone, contrast, how each colour is bent, warmth, grain, usual light), and build it from the nearest look. Call it "inspired by", never "the same as". Much of a famous look is the light and the subject, which no preset gives.
+3. **Not sure? Ask once.** One short question, only if the answer changes the edit: which of their styles, colour or black and white, do you own the preset? Offer your best guess as the first option. If the user does not answer, use the guess and say so.
+4. **Not good on this photo?** Judge it like a reference: keep the version they asked for and add one `-recommended`, with the reason.
+
+Paid presets are somebody's work. Never look for leaked copies, never add a bought file or its settings to a repo, and do not rebuild a product by extracting its colour table from the seller's before and after pictures. Say where it is sold instead. Recreating a style by eye is fine.
 
 ## Check before showing
 

@@ -10,19 +10,20 @@ RECIPES.json: {"raw_dir": "D:/DCIM/100MSDCF", "photos": {"_DSC5529": {
 crop is [left, top, right, bottom] as fractions of the frame, any shape. "size" (long edge in pixels) is optional; without it the photo keeps full resolution.
 wb is a shift from the camera's own white balance. "look" is a file name in looks/, chosen per photo (null starts from zero); everything else is added on top of it. "why" is a note for people.
 "refs" (optional) is a list of reference photos, for all photos or inside one photo ([] for none). Each edit is then measured against them and shown beside them in _reference.jpg.
-"strength" (default 1) scales colour, effects, contrast and masks together; exposure, curve and white balance stay. "angle" levels the photo.
+"preset" (optional) is a preset or LUT file the user has (.xmp, .lrtemplate, .lcpreset or .cube), "preset_amount" its strength from 0 to 200 (default 100); the rest of the recipe goes on top.
+"strength" (default 1) scales colour, effects, contrast, masks and the preset together; exposure, curve and white balance stay. "angle" levels the photo.
 Writes OUTDIR/<name>.jpg, _grid.jpg, _compare.jpg (camera's own picture | previous | new), _blind.jpg (camera and new in random order, answers in
 _settings/_blind_answers.txt), _maskcheck.jpg; the previous version and its settings go to OUTDIR/_previous. Prints what the edit lost against an untouched render.
 --pullback changes no finished photo; it writes _pullback.jpg (now | 15% weaker).
 """
-import copy, io, json, random, shutil, subprocess, sys
+import copy, io, json, random, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageChops, ImageEnhance, ImageOps, ImageStat
 
 CLI = shutil.which("lightcraft-cli") or r"C:\Program Files\ArtCraft\LightCraft\lightcraft-cli.exe"
 LOOKS = Path(__file__).parent.parent / "looks"
-OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength", "refs"}
+OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength", "refs", "preset", "preset_amount"}
 STYLE = ("color", "mixer", "bw_mix", "grading", "effects", "calibration", "vignette", "grain")
 NOT_AMOUNTS = {"balance", "blending", "size", "roughness", "midpoint", "feather"}
 
@@ -162,10 +163,12 @@ def reference(f):
     return im  # shortcut: colour profiles are ignored, so a wide-colour phone photo measures a little too dull; convert with ImageCms if that matters
 
 
-def report(name, p, s, iso, tilt, untouched, new):
+def report(name, p, s, iso, tilt, untouched, lost_settings, new):
     black, white = lost(new)
     noise = s.get("detail", {}).get("nr_luminance", 0)
-    print(f"{name}: pure black {black:.1f}%, pure white {white:.1f}%, ISO {iso:.0f}, noise reduction {noise}")
+    print(f"{name}: pure black {black:.1f}%, pure white {white:.1f}%, ISO {iso:.0f}, noise reduction {noise}{' plus whatever the preset has' if p.get('preset') else ''}")
+    if lost_settings:
+        print(f"  CHECK preset: LightCraft could not carry over {', '.join(map(str, lost_settings))}, so this is not exactly the original look.")
     # against an untouched render, not the camera's picture: LightCraft draws near-blacks darker than the camera even with no edit
     ub, uw = lost(untouched)
     if black > ub + 3:
@@ -190,12 +193,32 @@ def render(raw, s, j, new, size=None):
     cli("render", raw, "-o", new, "--settings", j, *(["--size", size] if size else []), "--quality", 95, "--opt", "sharpen=screen", "--opt", "colorSpace=srgb")
 
 
+def render_preset(raw, s, j, new, p):
+    """Render with the user's own preset or LUT file under the recipe, in a throwaway library so their LightCraft stays as it is. Returns the settings that did not carry over."""
+    j.write_text(json.dumps(s, indent=1))
+    f = Path(p["preset"]).resolve()
+    lut = f.suffix.lower() == ".cube"
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as lib:
+        got = json.loads(cli("run", "--library", lib, "profile.import" if lut else "preset.import", json.dumps({"paths": [str(f)]})).splitlines()[-1])["result"]["imported"]
+        if len(got) != 1:
+            sys.exit(f"{f.name} must hold exactly one preset or LUT, found {len(got)}" + (": " + ", ".join(g["name"] for g in got[:20]) + ". Export or unzip the one you want." if got else "."))
+        amount = p.get("preset_amount", 100) * p.get("strength", 1)
+        steps = [("develop.profile" if lut else "preset.apply", {"id": got[0]["id"], "amount": amount}), ("develop.merge", {"settings": s}),
+                 ("app.export", {"path": str(new.resolve()), "quality": 95, "sharpen": "screen", "colorSpace": "srgb", **({"longEdge": p["size"]} if p.get("size") else {})})]
+        script = Path(lib) / "steps.jsonl"
+        script.write_text("\n".join(json.dumps({"command": c, "params": a}) for c, a in steps), encoding="utf-8")
+        cli("run", "--library", lib, "--import", raw, "--script", script)
+    if not new.is_file():
+        sys.exit(f"LightCraft made no picture with {f.name}")
+    return got[0].get("unmapped") or []
+
+
 def develop(pid, p, raw_dir, out, tmp):
     raw, name = source(pid, p, raw_dir), p.get("name", pid)
     as_shot, iso, tilt = inspect(raw)
     s = settings(p, as_shot)
     j, new = tmp / f"{name}-new.json", tmp / f"{name}.jpg"
-    render(raw, s, j, new, p.get("size"))
+    lost_settings = render_preset(raw, s, j, new, p) if p.get("preset") else render(raw, s, j, new, p.get("size"))
     untouched = tmp / f"{name}-untouched.jpg"
     render(raw, {"crop": s["crop"]}, tmp / f"{name}-untouched.json", untouched, 1200)
     final, kept, prev = out / f"{name}.jpg", tmp / f"{name}.json", None
@@ -209,7 +232,7 @@ def develop(pid, p, raw_dir, out, tmp):
             shutil.move(kept, prev.with_suffix(".json"))
     shutil.move(new, final)
     j.replace(kept)
-    return final, prev, camera_picture(raw, p), (name, p, s, iso, tilt, rgb(untouched))
+    return final, prev, camera_picture(raw, p), (name, p, s, iso, tilt, rgb(untouched), lost_settings)
 
 
 def pullback(pid, p, raw_dir, out, tmp):
@@ -217,7 +240,9 @@ def pullback(pid, p, raw_dir, out, tmp):
     now, weaker = out / f"{name}.jpg", tmp / f"{name}-weaker.jpg"
     if not now.is_file():
         sys.exit(f"{now} does not exist yet; develop it first")
-    render(raw, settings({**p, "strength": p.get("strength", 1) * .85}, inspect(raw)[0]), tmp / f"{name}-weaker.json", weaker, 1600)
+    p = {**p, "strength": p.get("strength", 1) * .85, "size": 1600}
+    s, j = settings(p, inspect(raw)[0]), tmp / f"{name}-weaker.json"
+    render_preset(raw, s, j, weaker, p) if p.get("preset") else render(raw, s, j, weaker, 1600)
     return now, weaker
 
 
@@ -243,6 +268,8 @@ def main(recipes, out, ids, weaker=False):
         src = Path(r["photos"][i].get("raw", r.get("raw_dir", "."))).resolve()
         if out == src or src in out.parents or out == src.parent:
             sys.exit(f"OUTDIR is inside the RAW folder ({src}); pick another place")
+        if (f := r["photos"][i].get("preset")) and not Path(f).is_file():
+            sys.exit(f"preset file not found: {f}")
     refs = {} if weaker else {i: [reference(f) for f in r["photos"][i].get("refs", r.get("refs", []))] for i in ids}  # before rendering, so a wrong path fails at once
     tmp = out / "_settings"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -256,7 +283,7 @@ def main(recipes, out, ids, weaker=False):
         print(f, Image.open(f).size)
         report(*facts, rgb(f))
         if refs[i]:
-            print(*against(facts[-1], rgb(f), refs[i]), sep="\n")
+            print(*against(facts[5], rgb(f), refs[i]), sep="\n")
         if cam:
             first = random.random() < .5
             blind += [cam, rgb(f)] if first else [rgb(f), cam]
@@ -290,7 +317,7 @@ def selftest():
     assert measure(warm)[3:] == [39, 39, 39] and measure(cool)[4] == -20
     assert not any("REF" in line for line in against(cool, warm, [warm])), "a photo must match itself"
     assert "REF 40 below" in against(warm, cool, [warm])[1] and "REF" not in against(cool, warm, [cool, warm])[1]
-    assert "refs" not in settings({"look": None, "refs": ["x.jpg"]}, None)
+    assert not {"refs", "preset", "preset_amount"} & set(settings({"look": None, "refs": ["x.jpg"], "preset": "x.cube", "preset_amount": 60}, None))
     assert "oval" in p["masks"][0] and "mixer" not in settings({"look": None}, None)
     try:
         settings({"name": "x"}, None)

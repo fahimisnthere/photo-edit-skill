@@ -106,6 +106,18 @@ It borrows the light and colour. It cannot turn midday into sunset, and a photo 
 
 **If the result is not good, it says so.** You get the version you asked for, plus one it recommends, with the reason. You choose. No reference in mind? Leave it out, and it decides from the photo alone.
 
+## Copy a famous look
+
+```text
+/photo-edit Edit C:\photos\DSC01234.ARW with the preset C:\presets\my-film.xmp.
+```
+
+- **You have the preset or LUT:** it uses your real file (`.xmp`, `.lrtemplate`, `.lcpreset` or `.cube`) and tells you if part of it did not carry over from Lightroom.
+- **You only know the name:** say "like Kodak Portra" or name a photographer. It recreates the look by eye. That is "inspired by", not identical.
+- **It asks once if it is unsure,** and recommends something else if the look does not suit your photo.
+
+Bought presets stay on your computer. This repo contains none, and the skill will not look for leaked copies.
+
 ## The eight looks
 
 Starting points, not filters. The agent may also use none of them.
