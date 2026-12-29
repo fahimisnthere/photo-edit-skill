@@ -182,7 +182,7 @@ def report(name, p, s, iso, tilt, untouched, lost_settings, new):
 
 
 def source(pid, p, raw_dir):
-    raw = Path(p["raw"]) if "raw" in p else Path(raw_dir) / f"{pid}.ARW"
+    raw = Path(raw_dir or ".") / p.get("raw", f"{pid}.ARW")
     if not raw.is_file():
         sys.exit(f"RAW not found: {raw} (is the card in?)")
     return raw
