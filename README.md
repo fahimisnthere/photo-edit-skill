@@ -21,6 +21,7 @@
   <a href="#see-it">See it</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#copy-a-famous-look">Famous looks</a> ·
   <a href="#the-eight-looks">Looks</a> ·
   <a href="#edit-your-photos">Edit your photos</a> ·
   <a href="#good-to-know">Good to know</a>
@@ -115,6 +116,15 @@ It borrows the light and colour. It cannot turn midday into sunset, and a photo 
 - **You have the preset or LUT:** it uses your real file (`.xmp`, `.lrtemplate`, `.lcpreset` or `.cube`) and tells you if part of it did not carry over from Lightroom.
 - **You only know the name:** say "like Kodak Portra" or name a photographer. It recreates the look by eye. That is "inspired by", not identical.
 - **It asks once if it is unsure,** and recommends something else if the look does not suit your photo.
+
+Two film looks are ready to use. Just name one:
+
+| Inspired by | Good for | Wrong for |
+|---|---|---|
+| Kodachrome 64 | Hard sunlight, travel, one strong colour | Stage light, dark scenes |
+| CineStill 800T | Stage light that is too orange (night streets not tested yet) | Daylight, or photos that need the film's glow around lamps, which LightCraft cannot make |
+
+Each was tested on two photos only, so treat them as a start. The recipes and sources are in [famous-looks.md](references/famous-looks.md).
 
 Bought presets stay on your computer. This repo contains none, and the skill will not look for leaked copies.
 
@@ -217,6 +227,8 @@ git -C "$HOME\.claude\skills\photo-edit" pull
 
 ## Good to know
 
+- **Any major camera brand.** LightCraft opens RAW files from Sony, Canon, Nikon, Fujifilm, Panasonic, Olympus, Pentax and Samsung, plus DNG and JPG. It edits a few newer types, such as Nikon High Efficiency, from the smaller picture stored inside the file.
+- **RAW and JPG of the same photo?** Give only the photo's name and it uses the RAW.
 - **Your taste stays with you.** `taste.md` is created on your computer the first time you use the skill. Git ignores it, so it is not uploaded if you share your copy of the repo.
 - **Your photos** are edited on your computer, but the AI has to see them to judge them, so pictures are sent to whichever AI service you use.
 - **Different AIs give different results.** They follow the same rules but do not have the same eye.
