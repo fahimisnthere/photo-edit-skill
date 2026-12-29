@@ -24,6 +24,8 @@ from PIL import Image, ImageChops, ImageEnhance, ImageOps, ImageStat
 CLI = shutil.which("lightcraft-cli") or r"C:\Program Files\ArtCraft\LightCraft\lightcraft-cli.exe"
 LOOKS = Path(__file__).parent.parent / "looks"
 OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength", "refs", "preset", "preset_amount"}
+PICTURES = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp")
+PHOTOS = (".arw", ".cr2", ".cr3", ".nef", ".nrw", ".raf", ".orf", ".rw2", ".pef", ".srw", ".rwl", ".iiq", ".dng", ".heic", ".heif", *PICTURES)  # RAW first: it wins over a JPG of the same name
 STYLE = ("color", "mixer", "bw_mix", "grading", "effects", "calibration", "vignette", "grain")
 NOT_AMOUNTS = {"balance", "blending", "size", "roughness", "midpoint", "feather"}
 
@@ -85,27 +87,38 @@ def inspect(raw):
     return photo["as_shot_wb"] or [6500, 0], (photo.get("meta") or {}).get("iso") or 0, level.get("angle", 0)  # a JPG has no white balance: 6500/0 is neutral
 
 
+def stored_jpeg(data):
+    im, at = None, data.find(b"\xff\xd8\xff")
+    while at >= 0:
+        try:
+            found = Image.open(io.BytesIO(data[at:]))
+            if im is None or found.width > im.width:
+                found.load()
+                im = found
+        except OSError:
+            pass
+        at = data.find(b"\xff\xd8\xff", at + 3)
+    return im
+
+
 def camera_picture(raw, p):
     """The camera's own version of the photo (for a RAW, the biggest JPEG stored inside it), cropped like the edit. None if there is none."""
     im = None
-    if raw.suffix.lower() in (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"):
+    if raw.suffix.lower() in PICTURES:
         im = ImageOps.exif_transpose(Image.open(raw))
     else:
         with open(raw, "rb") as f:
-            data = f.read(8_000_000)  # shortcut: Sony keeps it near the start; read more if another camera shows no picture
-        at = data.find(b"\xff\xd8\xff")
-        while at >= 0:
-            try:
-                found = Image.open(io.BytesIO(data[at:]))
-                if im is None or found.width > im.width:
-                    found.load()
-                    im = found
-            except OSError:
-                pass
-            at = data.find(b"\xff\xd8\xff", at + 3)
+            data = f.read(8_000_000)  # Sony keeps it near the start; others may keep it further on
+            im = stored_jpeg(data)
+            if im is None:
+                data += f.read()
+                im = stored_jpeg(data)
         if im:
             tags = Image.Exif()
-            tags.load(data)  # the RAW's own tags; the stored JPEG does not say which way up it is
+            try:
+                tags.load(data)  # the RAW's own tags; the stored JPEG often does not say which way up it is
+            except SyntaxError:  # Canon CR3, Fuji and others: tags not readable here, so use the stored JPEG's
+                tags = im.getexif()
             turn = {3: Image.Transpose.ROTATE_180, 6: Image.Transpose.ROTATE_270, 8: Image.Transpose.ROTATE_90}.get(tags.get(274))
             im = im.transpose(turn) if turn is not None else im
     if im is None:
@@ -182,9 +195,12 @@ def report(name, p, s, iso, tilt, untouched, lost_settings, new):
 
 
 def source(pid, p, raw_dir):
-    raw = Path(raw_dir or ".") / p.get("raw", f"{pid}.ARW")
+    raw = Path(raw_dir or ".") / p.get("raw", pid)
+    if "raw" not in p:
+        same = [f for f in raw.parent.glob("*") if f.stem.lower() == raw.name.lower() and f.suffix.lower() in PHOTOS]
+        raw = min(same, key=lambda f: PHOTOS.index(f.suffix.lower()), default=raw)
     if not raw.is_file():
-        sys.exit(f"RAW not found: {raw} (is the card in?)")
+        sys.exit(f"photo not found: {raw} (is the card in?)")
     return raw
 
 
@@ -318,6 +334,14 @@ def selftest():
     assert not any("REF" in line for line in against(cool, warm, [warm])), "a photo must match itself"
     assert "REF 40 below" in against(warm, cool, [warm])[1] and "REF" not in against(cool, warm, [cool, warm])[1]
     assert not {"refs", "preset", "preset_amount"} & set(settings({"look": None, "refs": ["x.jpg"], "preset": "x.cube", "preset_amount": 60}, None))
+    with tempfile.TemporaryDirectory() as d:
+        d, jpg = Path(d), io.BytesIO()
+        for n in ("a.JPG", "a.NEF", "a.xmp", "b.jpg", "a.b.CR3"):
+            (d / n).touch()
+        assert [source(i, {}, d).name for i in ("a", "b", "a.b")] == ["a.NEF", "b.jpg", "a.b.CR3"], "any camera's file must be found, RAW before JPG"
+        cool.save(jpg, "JPEG")
+        (d / "c.RAF").write_bytes(b"FUJIFILM" + bytes(8_000_000) + jpg.getvalue())
+        assert camera_picture(d / "c.RAF", {}).size == (90, 90), "a camera picture stored late in the file must be found"
     assert "oval" in p["masks"][0] and "mixer" not in settings({"look": None}, None)
     try:
         settings({"name": "x"}, None)
