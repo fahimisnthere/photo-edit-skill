@@ -1,6 +1,6 @@
 ---
 name: photo-edit
-description: Pick, crop, colour-edit and retouch real photos (RAW or JPG) with LightCraft, deciding for each photo which edit suits it (natural, vivid, film, golden, dark, night, soft, or black and white). Use whenever the user wants a photo edited, graded, cropped, brightened or made "aesthetic", wants skin tone fixed, colours to pop, grain, masking, a before/after, or a photo set or grid for Instagram, or gives a reference photo ("make it look like this"), names a photographer, film or famous preset to copy, has a LUT (.cube) or preset file, or mentions LightCraft, Lightroom, a preset, ARW/RAW files or photos on an SD card, even if they name no tool. Not for video, illustrations or generating images.
+description: Pick, crop, colour-edit and retouch real photos (RAW or JPG) with LightCraft, deciding for each photo which edit suits it (natural, vivid, film, golden, dark, night, soft, or black and white). Use whenever the user wants a photo edited, graded, cropped, brightened or made "aesthetic", wants skin tone fixed, colours to pop, grain, masking, a before/after, or a photo set or grid for Instagram, or gives a reference photo ("make it look like this"), names a photographer, film or famous preset to copy, has a LUT (.cube) or preset file, wants to make their own LUT from pictures they like, or mentions LightCraft, Lightroom, a preset, ARW/RAW files or photos on an SD card, even if they name no tool. Not for editing video, illustrations or generating images.
 ---
 
 # Photo edit
@@ -60,7 +60,7 @@ References are optional: never hold up an edit to ask for one. Do ask when the u
 3. **Not sure? Ask once.** One short question, only if the answer changes the edit: which of their styles, colour or black and white, do you own the preset? Offer your best guess as the first option. If the user does not answer, use the guess and say so.
 4. **Not good on this photo?** Judge it like a reference: keep the version they asked for and add one `-recommended`, with the reason.
 
-Paid presets are somebody's work. Never look for leaked copies, never add a bought file or its settings to a repo, and do not rebuild a product by extracting its colour table from the seller's before and after pictures. Say where it is sold instead. Recreating a style by eye is fine.
+Paid presets are somebody's work. Never look for leaked copies, never add a bought file or its settings to a repo, and do not rebuild a product by extracting its colour table from the seller's before and after pictures. Say where it is sold instead. Recreating a style by eye is fine. **To make the user's own LUT,** from pictures they like or from an edit they want to reuse, follow `references/make-lut.md`.
 
 ## Check before showing
 

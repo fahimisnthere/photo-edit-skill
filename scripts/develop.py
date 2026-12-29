@@ -2,6 +2,7 @@
 
 usage: python develop.py RECIPES.json OUTDIR [photo-id ...]
        python develop.py --pullback RECIPES.json OUTDIR [photo-id ...]
+       python develop.py --lut RECIPES.json OUT.cube photo-id
        python develop.py --selftest
 
 RECIPES.json: {"raw_dir": "D:/DCIM/100MSDCF", "photos": {"_DSC5529": {
@@ -15,8 +16,9 @@ wb is a shift from the camera's own white balance. "look" is a file name in look
 Writes OUTDIR/<name>.jpg, _grid.jpg, _compare.jpg (camera's own picture | previous | new), _blind.jpg (camera and new in random order, answers in
 _settings/_blind_answers.txt), _maskcheck.jpg; the previous version and its settings go to OUTDIR/_previous. Prints what the edit lost against an untouched render.
 --pullback changes no finished photo; it writes _pullback.jpg (now | 15% weaker).
+--lut saves the colour and contrast of one photo's recipe as a LUT for other photos and video. It prints what a LUT cannot hold.
 """
-import copy, io, json, random, shutil, subprocess, sys, tempfile
+import copy, io, json, math, random, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageChops, ImageEnhance, ImageOps, ImageStat
@@ -27,6 +29,8 @@ OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "
 PICTURES = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp")
 PHOTOS = (".arw", ".cr2", ".cr3", ".nef", ".nrw", ".raf", ".orf", ".rw2", ".pef", ".srw", ".rwl", ".iiq", ".dng", ".heic", ".heif", *PICTURES)  # RAW first: it wins over a JPG of the same name
 STYLE = ("color", "mixer", "bw_mix", "grading", "effects", "calibration", "vignette", "grain")
+IN_LUT = ("treatment", "light", "curve", "color", "mixer", "bw_mix", "grading", "calibration")  # what depends only on a pixel's own colour
+LUT_SIZE = 33
 NOT_AMOUNTS = {"balance", "blending", "size", "roughness", "midpoint", "feather"}
 
 
@@ -262,6 +266,58 @@ def pullback(pid, p, raw_dir, out, tmp):
     return now, weaker
 
 
+def chart():
+    """Every colour of the LUT as an 8 px square, darkest first, so that highlights and shadows (which look at the surroundings) see similar neighbours."""
+    n = range(LUT_SIZE)
+    colours = [tuple(round(v * 255 / (LUT_SIZE - 1)) for v in (r, g, b)) for b in n for g in n for r in n]  # .cube order: red changes fastest
+    order = sorted(range(len(colours)), key=lambda i: (sum(w * v for w, v in zip((299, 587, 114), colours[i])), i))
+    side = math.ceil(len(order) ** .5)
+    im = Image.new("RGB", (side, side), "white")
+    im.putdata([colours[i] for i in order])
+    return im.resize((side * 8, side * 8), Image.Resampling.NEAREST), order
+
+
+def cube(im, order, title):
+    side = im.width // 8
+    seen = zip(*[iter(im.convert("RGB").resize((side, side), Image.Resampling.NEAREST).tobytes())] * 3)  # shortcut: 8-bit steps, read a 16-bit file if a LUT shows bands in smooth skies
+    lines = [None] * len(order)
+    for i, c in zip(order, seen):
+        lines[i] = " ".join(f"{v / 255:.6f}" for v in c)
+    return "\n".join([f'TITLE "{title}"', f"LUT_3D_SIZE {LUT_SIZE}", *lines]) + "\n"
+
+
+def for_lut(p):
+    """The part of a recipe that a LUT can hold, and the names of what is left out."""
+    s = settings({k: v for k, v in p.items() if k != "wb"}, None)
+    out = [k for k in ("wb", "crop", "angle", "masks") if p.get(k)] + [k for k in s if k not in (*IN_LUT, "crop", "masks")]
+    keep = {k: s[k] for k in IN_LUT if k in s}
+    if "light" in keep and keep["light"].pop("exposure", 0):
+        out.append("exposure")
+    return keep, out
+
+
+def make_lut(recipes, out, pid):
+    r, out = json.loads(Path(recipes).read_text(encoding="utf-8")), Path(out)
+    p = r["photos"][pid]
+    if p.get("preset"):
+        sys.exit("this recipe uses a preset or LUT file; a LUT made from it would copy somebody's product")
+    if out.suffix.lower() != ".cube" or out.exists():
+        sys.exit(f"give a new file name ending in .cube, not {out}")
+    keep, left = for_lut(p)
+    im, order = chart()
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        im.save(d / "chart.png")
+        (d / "s.json").write_text(json.dumps(keep), encoding="utf-8")
+        cli("render", d / "chart.png", "-o", d / "done.png", "--settings", d / "s.json", "--opt", "sharpen=none", "--opt", "colorSpace=srgb")
+        done = rgb(d / "done.png")
+    if done.size != im.size:
+        sys.exit(f"LightCraft changed the chart's size to {done.size}; no LUT made")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(cube(done, order, out.stem), encoding="utf-8")
+    print(out, f"\nnot in the LUT: {', '.join(left) or 'nothing'}")
+
+
 def sheet(images, cols, cell, path):
     w, h = cell
     g = Image.new("RGB", (cols * (w + 12) - 12, -(-len(images) // cols) * (h + 12) - 12), "white")
@@ -342,6 +398,11 @@ def selftest():
         cool.save(jpg, "JPEG")
         (d / "c.RAF").write_bytes(b"FUJIFILM" + bytes(8_000_000) + jpg.getvalue())
         assert camera_picture(d / "c.RAF", {}).size == (90, 90), "a camera picture stored late in the file must be found"
+    im, order = chart()
+    rows = [tuple(map(float, line.split())) for line in cube(im, order, "x").splitlines()[2:]]
+    assert len(rows) == 33 ** 3 and rows[0] == (0, 0, 0) and rows[32] == (1, 0, 0) and rows[33 * 33 - 1] == (1, 1, 0) and rows[-1] == (1, 1, 1), "an unedited chart must give a LUT that changes nothing"
+    keep, left = for_lut({**p, "light": {"exposure": 1}, "grain": {"amount": 9}})
+    assert "exposure" not in keep["light"] and not {"wb", "crop", "masks", "effects", "grain"} & set(keep) and {"wb", "crop", "masks", "effects", "grain", "exposure"} <= set(left)
     assert "oval" in p["masks"][0] and "mixer" not in settings({"look": None}, None)
     try:
         settings({"name": "x"}, None)
@@ -359,6 +420,8 @@ def selftest():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         selftest()
+    elif sys.argv[1:2] == ["--lut"]:
+        make_lut(*sys.argv[2:]) if len(sys.argv) == 5 else sys.exit(__doc__)
     else:
         args = [a for a in sys.argv[1:] if a != "--pullback"]
         if len(args) < 2:

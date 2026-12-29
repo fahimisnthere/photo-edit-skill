@@ -22,6 +22,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#copy-a-famous-look">Famous looks</a> ·
+  <a href="#make-your-own-lut">Your own LUT</a> ·
   <a href="#the-eight-looks">Looks</a> ·
   <a href="#edit-your-photos">Edit your photos</a> ·
   <a href="#good-to-know">Good to know</a>
@@ -127,6 +128,24 @@ Two film looks are ready to use. Just name one:
 Each was tested on two photos only, so treat them as a start. The recipes and sources are in [famous-looks.md](references/famous-looks.md).
 
 Bought presets stay on your computer. This repo contains none, and the skill will not look for leaked copies.
+
+## Make your own LUT
+
+A LUT is one small file that gives many photos or videos the same colours. Collect pictures with a look you like, and get your own version of it.
+
+```text
+/photo-edit Make a LUT called quiet-green from the pictures in C:\Users\me\Pictures\refs.
+Test it on C:\photos\DSC01234.ARW and C:\photos\DSC01240.ARW.
+```
+
+- **Give it 3 to 10 pictures** with the same look in different places. From one picture, nobody can tell the edit from the light.
+- **It learns the style by eye,** builds it on your photos, saves a `.cube` file and tests that file on your photos.
+- **Already have an edit you like?** Ask it to save that one as a LUT.
+- **It holds colour and contrast only.** No grain, sharpening, crop or local edits, so it looks a little flatter than the full edit. Fix exposure and white balance first.
+- **For video,** use it on normal-looking footage. Convert flat footage (S-Log and similar) first.
+- **Lightroom** usually needs the file turned into a profile in Photoshop's Camera Raw first.
+
+It is "inspired by", not a copy. The skill will not rebuild a preset or LUT that somebody sells. The files were tested in LightCraft and ffmpeg, not yet inside DaVinci Resolve, Premiere or Lightroom.
 
 ## The eight looks
 
