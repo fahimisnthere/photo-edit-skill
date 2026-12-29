@@ -29,3 +29,19 @@ Recipe, on top of `"look": "natural"`:
 ```json
 {"light": {"contrast": 16, "highlights": -28, "shadows": -6, "whites": 4, "blacks": -14}, "curve": {"master": [{"x": 0, "y": 0.01}, {"x": 0.25, "y": 0.2}, {"x": 0.5, "y": 0.48}, {"x": 0.75, "y": 0.76}, {"x": 1, "y": 0.97}]}, "color": {"vibrance": 4, "saturation": 0}, "mixer": {"red": {"hue": 8, "sat": -6, "lum": 0}, "orange": {"hue": 4, "sat": -12, "lum": 10}, "yellow": {"hue": -4, "sat": 8, "lum": -2}, "green": {"hue": 8, "sat": -18, "lum": -12}, "aqua": {"hue": -4, "sat": -4, "lum": -8}, "blue": {"hue": -6, "sat": 4, "lum": -14}, "purple": {"hue": 0, "sat": -15, "lum": -6}, "magenta": {"hue": 6, "sat": 4, "lum": -6}}, "grading": {"shadows": {"hue": 235, "sat": 4, "lum": 0}, "midtones": {"hue": 0, "sat": 0, "lum": 0}, "highlights": {"hue": 215, "sat": 3, "lum": 0}, "balance": 0, "blending": 55}, "grain": {"amount": 10, "size": 20, "roughness": 45}}
 ```
+
+### Inspired by CineStill 800T (film for tungsten light), colour only
+
+- **Who, price:** CineStill, a paid film (about $12 to $18 a roll), so there is no preset file.
+- **Seen in:** [35mmc](https://35mmc.com/08/07/2020/cinestill-800t-filmstock-feedback), [Kelsey Smith](https://kelseysmithphotography.squarespace.com/blog/cinestill-800t-film-review-night-photography) (also sells presets), [Unique Photo](https://www.uniquephoto.com/photoinsider/cinestill-800t-profile-tungsten-film-halation-glow-and-night-streets) (shop). Their descriptions were read; the pictures were not judged by eye.
+- **What it does:** halos around lamps, usually red; balanced for warm bulbs, so daylight turns blue; neon red, blue and green stand out; warm skin; fine grain. No page described the dark tones or contrast, so those settings are our guess.
+- **Not in this recipe:** the halos. LightCraft has no glow setting, so do not promise them.
+- **Suits:** night and stage light that is too orange. **Wrong for:** daylight (cooler greens, no better than `natural` on a boy in sunlight), photos wanted for the glow itself.
+- **Per photo:** white balance. For stage or bulb light start at `"wb": [-600, 4]`; in daylight leave it alone. In dark photos (ISO 1000 and up) add `"detail": {"nr_luminance": 45}`.
+- **Certainty:** glow and blue daylight certain, fine grain likely, our colours a guess. Checked 29 Dec 2026. Tested on two photos: better than `vivid` on a band on stage (less orange, cleaner darks), not better on the boy. Night streets not tested.
+
+Recipe, on top of `"look": "natural"`:
+
+```json
+{"light": {"contrast": 6, "highlights": -30, "shadows": 6, "whites": 2, "blacks": -6}, "curve": {"master": [{"x": 0, "y": 0.025}, {"x": 0.25, "y": 0.23}, {"x": 0.5, "y": 0.5}, {"x": 0.75, "y": 0.77}, {"x": 1, "y": 0.97}]}, "color": {"vibrance": 6, "saturation": -4}, "mixer": {"red": {"hue": -4, "sat": 8, "lum": 0}, "orange": {"hue": 0, "sat": -6, "lum": 6}, "yellow": {"hue": -10, "sat": -18, "lum": 0}, "green": {"hue": 30, "sat": -24, "lum": -8}, "aqua": {"hue": -6, "sat": 10, "lum": -4}, "blue": {"hue": -10, "sat": 8, "lum": -6}, "purple": {"hue": 0, "sat": -10, "lum": 0}, "magenta": {"hue": 6, "sat": 0, "lum": 0}}, "grading": {"shadows": {"hue": 205, "sat": 14, "lum": 0}, "midtones": {"hue": 200, "sat": 3, "lum": 0}, "highlights": {"hue": 20, "sat": 8, "lum": 0}, "balance": 0, "blending": 55}, "grain": {"amount": 18, "size": 22, "roughness": 50}}
+```
