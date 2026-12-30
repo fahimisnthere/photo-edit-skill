@@ -77,7 +77,7 @@ Paid presets are somebody's work. Never look for leaked copies, never add a boug
 2. Then run `--pullback` once. It shows the edit beside a version 15% weaker. If the weaker one looks as good, use it: put `"strength": 0.85` in the recipe. Skip this for skin repairs, since weakening the mask brings the fault back.
 3. Deliver the best version, not the newest. Every earlier one is in `_previous` with its settings.
 
-You made the edit, so you are a poor judge of it. For photos that matter, show the user `_blind.jpg` and ask which side they prefer, before telling them which is the edit (answers are in `_settings/_blind_answers.txt`). If they pick the camera's picture, say so plainly, rework the edit and log it in `taste.md`. Do this for one or two photos, not a whole set; it cannot hide a black and white edit.
+You made the edit, so you are a poor judge of it. If you can start a helper with a clean context, first give it only `_blind.jpg` and ask: "In each pair, which side is the better photo, and what visible fault does the other have?" Do not name the edit, the look or your reasons, and tell it to open no other file. If it prefers the camera's picture, look again and fix only faults you can see, within the three rounds. Skip black and white. The user still decides. For photos that matter, show the user `_blind.jpg` and ask which side they prefer, before telling them which is the edit (answers are in `_settings/_blind_answers.txt`). If they pick the camera's picture, say so plainly, rework the edit and log it in `taste.md`. Do this for one or two photos, not a whole set; it cannot hide a black and white edit.
 
 ## What went wrong before, and why
 
