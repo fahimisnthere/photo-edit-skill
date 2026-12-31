@@ -94,7 +94,7 @@ That works in Claude Code. For every other tool, see [Use it with your AI tool](
 3. **Edits.** Crop, light, skin, colour and soft local masks, in LightCraft. Your RAW files are only read, never changed.
 4. **Checks itself.** It compares the edit with the camera's own picture and warns about lost detail, noise and tilt. If your AI tool can start a fresh helper, the helper judges `_blind.jpg` before you see it, without being told which side is the edit. It can miss faults or find ones that do not matter, so you still decide. Tried on two photos only, and not used for black and white.
 5. **Knows when to stop.** Three rounds at most, then a look at a weaker version. The best one wins, not the newest.
-6. **Remembers.** What you say about the result goes back into `taste.md`. What our own test photos taught us is in [deciding.md](references/deciding.md), under "What testing taught us".
+6. **Remembers.** What you say about the result goes back into `taste.md`. What our own test photos taught us is in [deciding.md](references/deciding.md), under "What testing taught us", including what we learned from ideas we tried and did not add.
 
 ## Give it references
 
