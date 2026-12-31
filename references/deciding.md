@@ -54,10 +54,10 @@ Looks are deliberately mild and several can look alike. Crop, light on the subje
 Seen in our own test photos, not read somewhere. Few photos each, so a hint, not a law.
 - **Pink or blotchy light skin:** turn red and orange a little towards yellow (hue +3 to +10), lower both by about 10, brighten orange by about 12, and add a light warm tint to the middle tones. It calmed a pink cheek without greying it. (One portrait, 31 Dec 2026)
 - **Darker skin:** strong warm tints turn it orange, and lifted blacks with paler colour make it flat. Use about half the warmth and keep the blacks down. (One portrait, 31 Dec 2026)
-- **Comparing two versions:** make them equally bright first. About half of what made a new look seem better was only that it was brighter. (Three photos, 31 Dec 2026) Do not do it by brightening the finished camera picture in a blind test: it turned flat and pale, and a fresh helper then chose the edit on 5 of 5 pairs instead of 3. (Five photos, one try, edits made 0.7 too bright on purpose, 31 Dec 2026)
-- **Orange street lamps at night:** do not add much warmth or lift the shadows; the dark sky turns into brown haze. (One photo, 31 Dec 2026)
+- **Comparing two versions:** make them equally bright first. About half of what made a new look seem better was only that it was brighter. (Three photos, 31 Dec 2026)
+- **Orange street lamps at night:** go easy on warmth and lifted shadows; they turned the dark sky into brown haze. (One photo, 31 Dec 2026)
 - **Before showing a first edit,** look for three things ours missed: skin a little too pink, a green tint on pale walls, a face slightly too dark. (Two photos, 31 Dec 2026)
-- **Cool film look on light skin in warm light:** strong blue (white balance -350 to -550 and blue grading) turned a nose and cheek pink-magenta and river water very blue. A mild cool lean (-150) kept skin but hardly differed from `natural`. (One face, one river, 31 Dec 2026)
+- **Cool look with a face in the photo:** stay near -150 white balance. At -350 and more, with blue grading, a nose that was already pink got pinker and river water turned far too blue. At -150 the skin held, but the look hardly differed from `natural`. (One light-skinned face, one river, 31 Dec 2026)
 
 ## Where the teachers disagree
 - **White balance:** some always neutralise it, others leave it "wrong" on purpose for mood. Here: correct first so that skin is right, then tint on purpose.
