@@ -71,6 +71,12 @@ python -m pip install pillow
 git clone https://github.com/fahimisnthere/photo-edit-skill.git "$HOME\.claude\skills\photo-edit"
 ```
 
+Have [Node.js](https://nodejs.org)? For Claude Code, this can replace the last command:
+
+```powershell
+npx skills add fahimisnthere/photo-edit-skill -g -a claude-code
+```
+
 Then ask your agent:
 
 ```text
@@ -82,7 +88,7 @@ That works in Claude Code. For every other tool, see [Use it with your AI tool](
 
 ## How it works
 
-1. **Reads your taste.** `taste.md` holds what you have said about past edits, and it beats every general rule.
+1. **Reads your taste.** `taste.md`, in the `.photo-edit` folder in your home folder, holds what you have said about past edits, and it beats every general rule.
 2. **Decides per photo.** What is it about, how should it feel, is colour the point or a distraction? It writes the reason down.
    Gave it [reference photos](#give-it-references)? It uses them as the target, and recommends something else if the result is not good.
 3. **Edits.** Crop, light, skin, colour and soft local masks, in LightCraft. Your RAW files are only read, never changed.
@@ -179,7 +185,7 @@ The agent has to run **on your computer**, because it needs LightCraft and your 
 
 <br>
 
-Add a shortcut to the same folder, so every tool shares one `taste.md`:
+Add a shortcut to the same folder, so there is only one copy to update:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.agents\skills"
@@ -216,7 +222,7 @@ Check that everything works. It should print `selftest ok`:
 python "$HOME\.claude\skills\photo-edit\scripts\develop.py" --selftest
 ```
 
-Get the newest version later. This keeps your `taste.md`. If you installed with `npx skills` instead, copy `taste.md` somewhere safe before you update or reinstall, because that replaces the whole folder and deletes it.
+Get the newest version later. Your `taste.md` is kept outside the skill, so updating does not touch it. If you installed with `npx skills`, run `npx skills update -g` instead; if that copy is from 2026, first copy `taste.md` from the skill's folder to `.photo-edit` in your home folder, because back then an update deleted it.
 
 ```powershell
 git -C "$HOME\.claude\skills\photo-edit" pull
@@ -249,7 +255,7 @@ git -C "$HOME\.claude\skills\photo-edit" pull
 
 - **Any major camera brand.** LightCraft opens RAW files from Sony, Canon, Nikon, Fujifilm, Panasonic, Olympus, Pentax and Samsung, plus DNG and JPG. It edits a few newer types, such as Nikon High Efficiency, from the smaller picture stored inside the file.
 - **RAW and JPG of the same photo?** Give only the photo's name and it uses the RAW.
-- **Your taste stays with you.** `taste.md` is created on your computer the first time you use the skill. Git ignores it, so it is not uploaded if you share your copy of the repo.
+- **Your taste stays with you.** `taste.md` is created in `.photo-edit` in your home folder the first time you use the skill. It is not part of the skill's folder, so updates do not delete it and it is not uploaded if you share your copy of the repo.
 - **Your photos** are edited on your computer, but the AI has to see them to judge them, so pictures are sent to whichever AI service you use.
 - **Different AIs give different results.** They follow the same rules but do not have the same eye.
 - **The plain versions above** are simple, uncropped versions of the photos, not files straight from the camera.

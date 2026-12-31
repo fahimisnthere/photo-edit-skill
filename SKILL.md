@@ -15,7 +15,7 @@ Edit photos the way a careful photographer would: look at the photo, decide what
 
 ## Workflow
 
-0. **Read `taste.md` first.** It is what this user has said about past edits, and it beats the looks and general advice below. If it does not exist, copy `taste.template.md` to `taste.md` and carry on; do not hold up the edit with questions about style.
+0. **Read `~/.photo-edit/taste.md` first** (`~` is the home folder; the file is kept there so that updating the skill cannot delete it). It is what this user has said about past edits, and it beats the looks and general advice below. If it does not exist, create it as a copy of `taste.md` in this skill's folder, where older versions kept it, or of `taste.template.md` if that is not there either. Never overwrite an existing one. Then carry on; do not hold up the edit with questions about style.
 1. **Choose.** View the camera previews on a contact sheet. Prefer one clear subject, good light and a gesture. A set needs variety: people, places, detail, night, wide and close. Say why the weak ones are out, including the user's own picks when one is weak.
 2. **Frame.** Crop to what the photo needs, at any shape; do not cut to an Instagram size unless asked. Cut only what weakens the picture (dead space, a distracting edge, a half person), keep hands, feet and the thing the subject is looking at, and stop there. If the surroundings tell the story, keep the full frame. Try two or three crops side by side when unsure, and say in a few words why you chose one. If a horizon, wall or pole looks tilted, level it with `"angle"`; the script suggests a number, but its guess is often wrong, so keep it only if the result looks right.
 3. **Decide.** Read `references/deciding.md` and answer its questions for this photo. Pick a starting look from `looks/`, or none, and write the reason in the recipe as `"why"`. The script refuses a photo with no look chosen, so that nothing gets a style by default. Unsure between two: render both small and compare. RAW files often need brightening (the Sony photos this was built on took up to +1.1 exposure), but judge each photo.
@@ -24,7 +24,7 @@ Edit photos the way a careful photographer would: look at the photo, decide what
 5. **Colour and light.** Push colour only where colour is the subject. Then guide the eye: subject slightly brighter, distractions darker and quieter. The look alone is never the finished edit.
 6. **Check** the list below and fix, following "When to stop". Then show the user a before/after.
 7. **Finish.** Show `_grid.jpg`, give the reason for each choice in one line so the user can disagree with it, say where the files are, and say what you did not check.
-8. **Remember.** When the user reacts, add it to `taste.md` in the same turn, following the rules at its top.
+8. **Remember.** When the user reacts, add it to `~/.photo-edit/taste.md` in the same turn, following the rules at its top.
 
 ## Run it
 
