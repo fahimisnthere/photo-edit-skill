@@ -118,12 +118,13 @@ It borrows the light and colour. It cannot turn midday into sunset, and a photo 
 - **You only know the name:** say "like Kodak Portra" or name a photographer. It recreates the look by eye. That is "inspired by", not identical.
 - **It asks once if it is unsure,** and recommends something else if the look does not suit your photo.
 
-Two film looks are ready to use. Just name one:
+Three film looks are ready to use. Just name one:
 
 | Inspired by | Good for | Wrong for |
 |---|---|---|
 | Kodachrome 64 | Hard sunlight, travel, one strong colour | Stage light, dark scenes |
 | CineStill 800T | Stage light that is too orange (night streets not tested yet) | Daylight, or photos that need the film's glow around lamps, which LightCraft cannot make |
+| Bleach bypass (a film lab trick: faded colour, hard contrast) | Ugly stage colour, gritty subjects in hard light (tried on two photos only) | Probably sunsets, food and soft portraits |
 
 Each was tested on two photos only, so treat them as a start. The recipes and sources are in [famous-looks.md](references/famous-looks.md).
 

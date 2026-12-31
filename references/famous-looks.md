@@ -45,3 +45,19 @@ Recipe, on top of `"look": "natural"`:
 ```json
 {"light": {"contrast": 6, "highlights": -30, "shadows": 6, "whites": 2, "blacks": -6}, "curve": {"master": [{"x": 0, "y": 0.025}, {"x": 0.25, "y": 0.23}, {"x": 0.5, "y": 0.5}, {"x": 0.75, "y": 0.77}, {"x": 1, "y": 0.97}]}, "color": {"vibrance": 6, "saturation": -4}, "mixer": {"red": {"hue": -4, "sat": 8, "lum": 0}, "orange": {"hue": 0, "sat": -6, "lum": 6}, "yellow": {"hue": -10, "sat": -18, "lum": 0}, "green": {"hue": 30, "sat": -24, "lum": -8}, "aqua": {"hue": -6, "sat": 10, "lum": -4}, "blue": {"hue": -10, "sat": 8, "lum": -6}, "purple": {"hue": 0, "sat": -10, "lum": 0}, "magenta": {"hue": 6, "sat": 0, "lum": 0}}, "grading": {"shadows": {"hue": 205, "sat": 14, "lum": 0}, "midtones": {"hue": 200, "sat": 3, "lum": 0}, "highlights": {"hue": 20, "sat": 8, "lum": 0}, "balance": 0, "blending": 55}, "grain": {"amount": 18, "size": 22, "roughness": 50}}
 ```
+
+### Inspired by bleach bypass (a film lab trick that leaves the silver in the film)
+
+- **Who, price:** a free technique with no single maker, so there is no preset file.
+- **Seen in:** descriptions only, at [Wikipedia](https://en.wikipedia.org/wiki/Bleach_bypass) and [PremiumBeat](https://www.premiumbeat.com/blog/color-grading-bleach-bypass-look-in-davinci-resolve/) (a digital imitation). Example pictures were not judged by eye.
+- **What it does:** much more contrast, faded colour, rich blacks, brights that can lose detail, stronger grain. Neither page says anything about warmth or single colours.
+- **Not in this recipe:** crushed blacks and lost brights. Stronger versions turned the stage photo's shadows solid black, so detail is kept here.
+- **Suits:** strong or ugly stage colour, gritty subjects in hard light. **Wrong for (a guess):** sunsets, food, markets, soft portraits, faces already deep in shadow.
+- **Per photo:** exposure and white balance. In dark photos (ISO 1000 and up) zoom to 100% and check for noise.
+- **Certainty:** more contrast and less colour certain, grain likely, our settings a guess. Checked 31 Dec 2026. Tested on two photos: a band on stage (calmer red and orange than `vivid`, more punch) and a boy in sunlight (grittier than `natural`, with cooler faded colour; a matter of taste).
+
+Recipe, on top of `"look": "natural"`:
+
+```json
+{"light": {"contrast": 30, "highlights": -24, "shadows": 6, "whites": 12, "blacks": -6}, "curve": {"master": [{"x": 0, "y": 0.005}, {"x": 0.25, "y": 0.19}, {"x": 0.5, "y": 0.5}, {"x": 0.75, "y": 0.81}, {"x": 1, "y": 0.99}]}, "color": {"vibrance": 0, "saturation": -48}, "effects": {"clarity": 16, "texture": 8}, "grain": {"amount": 24, "size": 28, "roughness": 55}}
+```
