@@ -10,12 +10,15 @@ Settings keys · Masks · Colour pop · Skin · Grain · Precise cut-out · Trap
 All go in a recipe as they are: `light{exposure,contrast,highlights,shadows,whites,blacks}`, `curve.master[{x,y}]` (0 to 1), `color{vibrance,saturation}`,
 `mixer.{red,orange,yellow,green,aqua,blue,purple,magenta}.{hue,sat,lum}`, `grading.{shadows,midtones,highlights}{hue,sat,lum}` plus `balance`, `blending`,
 `effects{clarity,texture,dehaze}`, `detail{sharpen_amount,sharpen_masking,nr_color,nr_luminance}`, `vignette{amount,midpoint,feather}`, `grain{amount,size,roughness}`,
-`calibration{red_hue,blue_sat}` (tested; the others should follow the same pattern, test before relying on them). Black and white: `"treatment": "bw"` plus `bw_mix{red,orange,yellow,green,aqua,blue,purple,magenta}`.
+`calibration{red_hue,red_sat,green_hue,green_sat,blue_hue,blue_sat}`.
+Less used: `curve.{red,green,blue}` (points like `master`), `curve.{highlights,lights,darks,shadows,split_shadows,split_mid,split_highlights,refine_saturation}`, `grading.global{hue,sat,lum}`,
+`detail{sharpen_radius,sharpen_detail,nr_detail,nr_color_detail,nr_color_smoothness}`, `vignette{roundness,highlights}`, `optics{distortion,vignetting,ca_red,ca_blue}`, `geometry{vertical,horizontal,rotate}`. Black and white: `"treatment": "bw"` plus `bw_mix{red,orange,yellow,green,aqua,blue,purple,magenta}`.
 
 ## Masks
 Positions are fractions of the FULL uncropped frame, not of the crop.
 
 Short form in recipes (oval): `{"oval": [cx, cy, rx, ry], "feather": 85, "outside": false, "exposure": 0.5, "saturation": -20}`.
+Adjustments it takes: `amount, exposure, contrast, highlights, shadows, whites, blacks, temp, tint, saturation, clarity, texture, dehaze, hue, sharpness, noise, moire, defringe`.
 - Subject lift: exposure +0.4 to +0.75, feather 85. Quieter surroundings: `"outside": true`, exposure -0.5 to -0.75, saturation -20.
 
 Full form (anything else), also accepted in `masks`:
@@ -49,4 +52,4 @@ Only when an edge really has to be exact. Render a bright flat version, trace a 
 - Three renders at once worked well.
 - LightCraft draws near-black areas darker than the camera does, with no edit at all (one stage photo: 10% pure black from the camera, 18% untouched). Judge lost blacks against an untouched render, as `develop.py` does.
 - Rotating with `angle` trims the frame to fit, so no blank corners appear.
-- Wrong setting names are ignored without an error, and `controls` prints some names differently from the file format (`calibration.redHue` there, `red_hue` in a file). When using a setting for the first time, render with and without it and check that the picture changes.
+- LightCraft ignores wrong setting names without an error, so `develop.py` refuses any name not listed above (full-form masks are not checked). `controls` spells some names differently from the file format (`calibration.redHue` there, `red_hue` in a file). To add a name, render with and without it, check that the picture changes, then add it here and to `SETTINGS` in the script.

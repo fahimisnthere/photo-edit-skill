@@ -34,6 +34,46 @@ LUT_SIZE = 33
 NOT_AMOUNTS = {"balance", "blending", "size", "roughness", "midpoint", "feather"}
 
 
+# Every setting name a recipe may use (listed in references/settings.md). LightCraft silently ignores any other name.
+COLOURS = "red orange yellow green aqua blue purple magenta".split()
+keys = lambda names, under=None: dict.fromkeys(names.split(), under)
+SETTINGS = {
+    **keys("treatment"),
+    "light": keys("exposure contrast highlights shadows whites blacks"),
+    "curve": keys("master red green blue highlights lights darks shadows split_shadows split_mid split_highlights refine_saturation"),
+    "color": keys("vibrance saturation"),
+    "mixer": dict.fromkeys(COLOURS, keys("hue sat lum")),
+    "bw_mix": dict.fromkeys(COLOURS),
+    "grading": {**keys("shadows midtones highlights global", keys("hue sat lum")), **keys("balance blending")},
+    "effects": keys("clarity texture dehaze"),
+    "detail": keys("sharpen_amount sharpen_radius sharpen_detail sharpen_masking nr_color nr_color_detail nr_color_smoothness nr_luminance nr_detail"),
+    "vignette": keys("amount midpoint roundness feather highlights"),
+    "grain": keys("amount size roughness"),
+    "calibration": keys("red_hue red_sat green_hue green_sat blue_hue blue_sat"),
+    "optics": keys("distortion vignetting ca_red ca_blue"),
+    "geometry": keys("vertical horizontal rotate"),
+}
+MASK = keys("oval feather outside name amount exposure contrast highlights shadows whites blacks temp tint saturation clarity texture dehaze hue sharpness noise moire defringe")
+
+
+def unknown(d, known, at=""):
+    """The first setting name in d that is not known, as a line saying what to use instead; None if all are known."""
+    for k, v in d.items():
+        if k not in known:
+            return f"{at}{k} is unknown; use {', '.join(known)}"
+        if isinstance(v, dict) and known[k] and (found := unknown(v, known[k], f"{at}{k}.")):
+            return found
+
+
+def check_names(pid, p):
+    found = unknown({k: v for k, v in p.items() if k not in OURS}, SETTINGS)
+    for m in p.get("masks", []):
+        if "components" not in m:  # full LightCraft masks are not checked
+            found = found or unknown(m, MASK, "masks.")
+    if found:
+        sys.exit(f"{p.get('name', pid)}: {found}")
+
+
 def merge(a, b):
     for k, v in b.items():
         a[k] = merge(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
@@ -299,6 +339,7 @@ def for_lut(p):
 def make_lut(recipes, out, pid):
     r, out = json.loads(Path(recipes).read_text(encoding="utf-8")), Path(out)
     p = r["photos"][pid]
+    check_names(pid, p)
     if p.get("preset"):
         sys.exit("this recipe uses a preset or LUT file; a LUT made from it would copy somebody's product")
     if out.suffix.lower() != ".cube" or out.exists():
@@ -337,6 +378,7 @@ def main(recipes, out, ids, weaker=False):
     r, out = json.loads(Path(recipes).read_text(encoding="utf-8")), Path(out).resolve()
     ids = ids or list(r["photos"])
     for i in ids:
+        check_names(i, r["photos"][i])  # before any render, so a typo never passes as a finished edit
         src = Path(r["photos"][i].get("raw", r.get("raw_dir", "."))).resolve()
         if out == src or src in out.parents or out == src.parent:
             sys.exit(f"OUTDIR is inside the RAW folder ({src}); pick another place")
@@ -404,6 +446,14 @@ def selftest():
     keep, left = for_lut({**p, "light": {"exposure": 1}, "grain": {"amount": 9}})
     assert "exposure" not in keep["light"] and not {"wb", "crop", "masks", "effects", "grain"} & set(keep) and {"wb", "crop", "masks", "effects", "grain", "exposure"} <= set(left)
     assert "oval" in p["masks"][0] and "mixer" not in settings({"look": None}, None)
+    for recipe in [p, *({k: v for k, v in json.loads(f.read_text()).items() if k not in OURS} for f in LOOKS.glob("*.json"))]:
+        check_names("x", recipe)
+    for typo in ({"light": {"exposur": 1}}, {"masks": [{"oval": [.5, .5, .1, .1], "exposur": 1}]}):
+        try:
+            check_names("x", typo)
+            raise AssertionError("a misspelled setting name was accepted")
+        except SystemExit:
+            pass
     try:
         settings({"name": "x"}, None)
         raise AssertionError("a recipe without a look was accepted")
