@@ -52,9 +52,9 @@ Recipe, on top of `"look": "natural"`:
 - **Seen in:** descriptions only, at [Wikipedia](https://en.wikipedia.org/wiki/Bleach_bypass) and [PremiumBeat](https://www.premiumbeat.com/blog/color-grading-bleach-bypass-look-in-davinci-resolve/) (a digital imitation). Example pictures were not judged by eye.
 - **What it does:** much more contrast, faded colour, rich blacks, brights that can lose detail, stronger grain. Neither page says anything about warmth or single colours.
 - **Not in this recipe:** crushed blacks and lost brights. Stronger versions turned the stage photo's shadows solid black, so detail is kept here.
-- **Suits:** strong or ugly stage colour, gritty subjects in hard light. **Wrong for (a guess):** sunsets, food, markets, soft portraits, faces already deep in shadow.
+- **Suits:** strong or ugly stage colour, gritty subjects in hard light. **Wrong for:** sunsets (the warm sky went dull) and dark stage photos, where shadows turn solid black. **Probably wrong for (a guess):** food, soft portraits, faces already deep in shadow.
 - **Per photo:** exposure and white balance. In dark photos (ISO 1000 and up) zoom to 100% and check for noise.
-- **Certainty:** more contrast and less colour certain, grain likely, our settings a guess. Checked 31 Dec 2026. Tested on two photos: a band on stage (calmer red and orange than `vivid`, more punch) and a boy in sunlight (grittier than `natural`, with cooler faded colour; a matter of taste).
+- **Certainty:** more contrast and less colour certain, grain likely, our settings a guess. Checked 31 Dec 2026. Tested on six photos: a band on stage (calmer red and orange than `vivid`, more punch), a boy in sunlight (grittier than `natural`, with cooler faded colour; a matter of taste), and four compared with `natural`: two singers in blue light (clearly better), a guitarist in orange light on a dark stage (calmer colour, but pure black rose from 18% to 28%), an indoor market (held up well) and a sunset (worse).
 
 Recipe, on top of `"look": "natural"`:
 

@@ -124,7 +124,7 @@ Three film looks are ready to use. Just name one:
 |---|---|---|
 | Kodachrome 64 | Hard sunlight, travel, one strong colour | Stage light, dark scenes |
 | CineStill 800T | Stage light that is too orange (night streets not tested yet) | Daylight, or photos that need the film's glow around lamps, which LightCraft cannot make |
-| Bleach bypass (a film lab trick: faded colour, hard contrast) | Ugly stage colour, gritty subjects in hard light (tried on two photos only) | Probably sunsets, food and soft portraits |
+| Bleach bypass (a film lab trick: faded colour, hard contrast) | Ugly stage colour, gritty subjects in hard light (tried on six photos) | Sunsets; dark stage photos lose shadow detail. Probably food and soft portraits |
 
 Each was tested on two photos only, so treat them as a start. The recipes and sources are in [famous-looks.md](references/famous-looks.md).
 
