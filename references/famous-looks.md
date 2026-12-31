@@ -61,3 +61,20 @@ Recipe, on top of `"look": "natural"`:
 ```json
 {"light": {"contrast": 30, "highlights": -24, "shadows": 6, "whites": 12, "blacks": -6}, "curve": {"master": [{"x": 0, "y": 0.005}, {"x": 0.25, "y": 0.19}, {"x": 0.5, "y": 0.5}, {"x": 0.75, "y": 0.81}, {"x": 1, "y": 0.99}]}, "color": {"vibrance": 0, "saturation": -48}, "effects": {"clarity": 16, "texture": 8}, "grain": {"amount": 24, "size": 28, "roughness": 55}}
 ```
+
+### Inspired by Kodak Portra 400 (Kodak colour film for portraits)
+
+- **Who, price:** Kodak, a paid film (about $24 a roll), so there is no preset file.
+- **Seen in:** descriptions only, at [Digital Camera World](https://www.digitalcameraworld.com/uk/reviews/kodak-portra-400-35mm-film-review), [Casual Photophile](https://casualphotophile.com/2015/06/12/film-profile-kodak-portra-400/) and [Fstoppers](https://fstoppers.com/film/unofficial-film-film-look-long-term-review-kodak-portra-400-502260). Example pictures were not judged by eye.
+- **What it does:** flattering, slightly warm skin, soft darks that keep detail, brights that hold, very fine grain.
+- **Sources disagree:** some call the colours strong, others muted. This recipe keeps blue fairly strong and quietens green.
+- **Suits:** portraits, people in daylight, bright streets, light skin that looks pink. **Wrong for:** night and orange lamps (the dark sky got lighter and the night feeling weaker). Not tested on stage photos; one reviewer failed with the film under artificial light.
+- **Per photo:** exposure. The film is known for a bright look: start at `"exposure": 0.3`, and less if the photo is bright already.
+- **Watch:** darker skin. More warmth than this turned it orange, and lifted blacks with paler colour made it flat, so do not push either.
+- **Certainty:** fine grain and slight warmth certain, flattering skin and soft darks likely, our settings a guess. Checked 31 Dec 2026. Tested on five photos: a light-skinned girl (cheek clearly less pink than `natural`), a man with dark skin at a market (face easier to see, skin a little warmer), a bright street (shadows more open), a boy in sunlight (softer skin and greens) and a snowy street at night (slightly worse). Closest to `soft`, with warmer skin and more contrast; part of the difference is simply that it is brighter.
+
+Recipe, on top of `"look": "natural"`:
+
+```json
+{"light": {"contrast": 4, "highlights": -45, "shadows": 20, "whites": 6, "blacks": 2}, "curve": {"master": [{"x": 0, "y": 0.03}, {"x": 0.25, "y": 0.255}, {"x": 0.5, "y": 0.54}, {"x": 0.75, "y": 0.8}, {"x": 1, "y": 0.98}]}, "color": {"vibrance": 8, "saturation": 0}, "mixer": {"red": {"hue": 10, "sat": -8, "lum": 6}, "orange": {"hue": 3, "sat": -10, "lum": 12}, "yellow": {"hue": -8, "sat": -14, "lum": 6}, "green": {"hue": 18, "sat": -24, "lum": 2}, "aqua": {"hue": -6, "sat": -14, "lum": 8}, "blue": {"hue": -18, "sat": -8, "lum": 4}, "magenta": {"hue": 8, "sat": -14, "lum": 4}}, "grading": {"shadows": {"hue": 190, "sat": 6, "lum": 0}, "midtones": {"hue": 40, "sat": 9, "lum": 0}, "highlights": {"hue": 46, "sat": 12, "lum": 0}, "balance": 0, "blending": 55}, "grain": {"amount": 10, "size": 18, "roughness": 40}}
+```

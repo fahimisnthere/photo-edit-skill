@@ -94,7 +94,7 @@ That works in Claude Code. For every other tool, see [Use it with your AI tool](
 3. **Edits.** Crop, light, skin, colour and soft local masks, in LightCraft. Your RAW files are only read, never changed.
 4. **Checks itself.** It compares the edit with the camera's own picture and warns about lost detail, noise and tilt. If your AI tool can start a fresh helper, the helper judges `_blind.jpg` before you see it, without being told which side is the edit. It can miss faults or find ones that do not matter, so you still decide. Tried on two photos only, and not used for black and white.
 5. **Knows when to stop.** Three rounds at most, then a look at a weaker version. The best one wins, not the newest.
-6. **Remembers.** What you say about the result goes back into `taste.md`.
+6. **Remembers.** What you say about the result goes back into `taste.md`. What our own test photos taught us is in [deciding.md](references/deciding.md), under "What testing taught us".
 
 ## Give it references
 
@@ -124,10 +124,11 @@ It borrows the light and colour. It cannot turn midday into sunset, and a photo 
 - **You only know the name:** say "like Kodak Portra" or name a photographer. It recreates the look by eye. That is "inspired by", not identical.
 - **It asks once if it is unsure,** and recommends something else if the look does not suit your photo.
 
-Three film looks are ready to use. Just name one:
+Four film looks are ready to use. Just name one:
 
 | Inspired by | Good for | Wrong for |
 |---|---|---|
+| Kodak Portra 400 | Portraits, people in daylight, bright streets, pink-looking skin (tried on five photos) | Night and orange street lamps; stage light not tested |
 | Kodachrome 64 | Hard sunlight, travel, one strong colour | Stage light, dark scenes |
 | CineStill 800T | Stage light that is too orange (night streets not tested yet) | Daylight, or photos that need the film's glow around lamps, which LightCraft cannot make |
 | Bleach bypass (a film lab trick: faded colour, hard contrast) | Ugly stage colour, gritty subjects in hard light (tried on six photos) | Sunsets; dark stage photos lose shadow detail. Probably food and soft portraits |

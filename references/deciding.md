@@ -50,6 +50,14 @@ Looks are deliberately mild and several can look alike. Crop, light on the subje
 - **Night:** keep black black. Lifted shadows only show noise and empty detail.
 - **Detail and flowers:** darken and calm the background instead of brightening the subject.
 
+## What testing taught us
+Seen in our own test photos, not read somewhere. Few photos each, so a hint, not a law.
+- **Pink or blotchy light skin:** turn red and orange a little towards yellow (hue +3 to +10), lower both by about 10, brighten orange by about 12, and add a light warm tint to the middle tones. It calmed a pink cheek without greying it. (One portrait, 31 Dec 2026)
+- **Darker skin:** strong warm tints turn it orange, and lifted blacks with paler colour make it flat. Use about half the warmth and keep the blacks down. (One portrait, 31 Dec 2026)
+- **Comparing two versions:** make them equally bright first. About half of what made a new look seem better was only that it was brighter. (Three photos, 31 Dec 2026)
+- **Orange street lamps at night:** do not add much warmth or lift the shadows; the dark sky turns into brown haze. (One photo, 31 Dec 2026)
+- **Before showing a first edit,** look for three things ours missed: skin a little too pink, a green tint on pale walls, a face slightly too dark. (Two photos, 31 Dec 2026)
+
 ## Where the teachers disagree
 - **White balance:** some always neutralise it, others leave it "wrong" on purpose for mood. Here: correct first so that skin is right, then tint on purpose.
 - **Local masks:** some use many, one avoids them because the eye notices wrong contrast. Here: few, large and soft, because visible masks are the quickest way to spoil a photo.
