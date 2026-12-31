@@ -126,7 +126,7 @@ Three film looks are ready to use. Just name one:
 | CineStill 800T | Stage light that is too orange (night streets not tested yet) | Daylight, or photos that need the film's glow around lamps, which LightCraft cannot make |
 | Bleach bypass (a film lab trick: faded colour, hard contrast) | Ugly stage colour, gritty subjects in hard light (tried on six photos) | Sunsets; dark stage photos lose shadow detail. Probably food and soft portraits |
 
-Each was tested on two photos only, so treat them as a start. The recipes and sources are in [famous-looks.md](references/famous-looks.md).
+Each was tested on only two to six photos, so treat them as a start. The recipes and sources are in [famous-looks.md](references/famous-looks.md).
 
 Bought presets stay on your computer. This repo contains none, and the skill will not look for leaked copies.
 
@@ -216,7 +216,7 @@ Check that everything works. It should print `selftest ok`:
 python "$HOME\.claude\skills\photo-edit\scripts\develop.py" --selftest
 ```
 
-Get the newest version later:
+Get the newest version later. This keeps your `taste.md`. If you installed with `npx skills` instead, copy `taste.md` somewhere safe before you update or reinstall, because that replaces the whole folder and deletes it.
 
 ```powershell
 git -C "$HOME\.claude\skills\photo-edit" pull
