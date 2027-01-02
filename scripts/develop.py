@@ -19,7 +19,7 @@ _settings/_blind_answers.txt), _maskcheck.jpg, _zoom.jpg (unshrunk squares, one 
 --pullback changes no finished photo; it writes _pullback.jpg (now | 15% weaker).
 --lut saves the colour and contrast of one photo's recipe as a LUT for other photos and video. It prints what a LUT cannot hold.
 """
-import copy, io, json, math, random, shutil, subprocess, sys, tempfile
+import contextlib, copy, io, json, math, random, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageChops, ImageEnhance, ImageOps, ImageStat
@@ -233,6 +233,9 @@ def report(name, p, s, iso, tilt, untouched, lost_settings, new):
         print(f"  CHECK blacks: only {ub:.1f}% before the edit. Ease contrast, blacks or the dark end of the curve, or say why this photo wants it.")
     if white > uw + .5:
         print(f"  CHECK whites: only {uw:.1f}% before the edit. Lower exposure, whites or the bright end of the curve.")
+    was, now = measure(untouched)[1], measure(new)[1]
+    if was - now >= 5:
+        print(f"  CHECK middle: darker than before the edit ({was} to {now}). Look at faces; raise exposure or the middle of the curve, or say why this photo wants it.")
     if iso >= 1000 and noise < 30:
         print("  CHECK noise: look at a dark, smooth area at 100% (_zoom.jpg, without size). If it is speckled, try nr_luminance 40 to 50.")
     if "angle" not in p and abs(tilt) >= 1:
@@ -454,6 +457,11 @@ def selftest():
     dark = Image.new("RGB", (100, 100), (1, 1, 1))
     dark.paste((255, 255, 255), (0, 0, 25, 100))
     assert lost(dark) == (75, 25)
+    for shade, warns in ((100, True), (128, False)):
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            report("x", {"angle": 0}, {}, 100, 0, Image.new("RGB", (90, 90), (128, 128, 128)), [], Image.new("RGB", (90, 90), (shade, shade, shade)))
+        assert ("CHECK middle" in said.getvalue()) == warns, "a darkened picture must warn, an unchanged one must not"
     warm, cool = Image.new("RGB", (90, 90), (200, 150, 100)), Image.new("RGB", (90, 90), (40, 60, 90))
     assert measure(warm)[3:] == [39, 39, 39] and measure(cool)[4] == -20
     assert not any("REF" in line for line in against(cool, warm, [warm])), "a photo must match itself"

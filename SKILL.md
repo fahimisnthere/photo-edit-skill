@@ -32,7 +32,7 @@ Edit photos the way a careful photographer would: look at the photo, decide what
 python <this skill's folder>/scripts/develop.py RECIPES.json OUTDIR [photo-id ...]
 ```
 
-The docstring in the script shows the recipe format. It writes the JPGs, `_grid.jpg` (all photos, uncut, in their own shapes), `_compare.jpg` (camera's own picture | previous | new), `_blind.jpg`, `_maskcheck.jpg` and, with references, `_reference.jpg`. It also prints `CHECK` lines about lost blacks and whites, noise and tilt: act on each one or say why not. Naming only one id re-renders only that photo. Full size takes about half a minute per photo, so put `"size": 1600` in the recipe while trying things and remove it for the final. Keep the recipe file next to the results so later changes are one-line edits.
+The docstring in the script shows the recipe format. It writes the JPGs, `_grid.jpg` (all photos, uncut, in their own shapes), `_compare.jpg` (camera's own picture | previous | new), `_blind.jpg`, `_maskcheck.jpg` and, with references, `_reference.jpg`. It also prints `CHECK` lines about lost blacks and whites, a darkened middle, noise and tilt: act on each one or say why not. Naming only one id re-renders only that photo. Full size takes about half a minute per photo, so put `"size": 1600` in the recipe while trying things and remove it for the final. Keep the recipe file next to the results so later changes are one-line edits.
 
 For slider names, mask formats, colour-pop and skin numbers, and the precise cut-out method, read `references/settings.md`. `examples/` holds the full settings of 12 finished photos; start from the one with the closest light. `examples/decisions.json` is a recipe with six very different photos and the reason for each edit.
 
