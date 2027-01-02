@@ -59,6 +59,7 @@ Seen in our own test photos, not read somewhere. Few photos each, so a hint, not
 - **Before showing a first edit,** look for three things ours missed: skin a little too pink, a green tint on pale walls, a face slightly too dark. (Two photos, 31 Dec 2026)
 - **Cool look with a face in the photo:** stay near -150 white balance. At -350 and more, with blue grading, a nose that was already pink got pinker and river water turned far too blue. At -150 the skin held, but the look hardly differed from `natural`. (One light-skinned face, one river, 31 Dec 2026)
 - **Cross-processed feel (hard contrast, green-blue shadows, pale yellow brights):** check the darks and pale greys. A strong version took pure black from 5% to 18% in a dim restaurant (the normal edit stayed at 5%) and turned sunlit grey pavement yellow. It made a warm face in low sun more orange. (Four photos, 31 Dec 2026)
+- **Deep cinema-print contrast (inspired by Kodak 2383 film: deep darks, blue-green shadows, warm brights):** on a dim photo, check faces and dark detail. It took the middle tone from 29 to about 22 on musicians at night, whose faces lost shadow detail, and from 17 to about 10 in a forest, where yellow-greens turned towards lime. (Four photos, 2 Jan 2027)
 
 ## Where the teachers disagree
 - **White balance:** some always neutralise it, others leave it "wrong" on purpose for mood. Here: correct first so that skin is right, then tint on purpose.

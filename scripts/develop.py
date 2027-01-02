@@ -12,9 +12,10 @@ crop is [left, top, right, bottom] as fractions of the frame, any shape. "size" 
 wb is a shift from the camera's own white balance. "look" is a file name in looks/, chosen per photo (null starts from zero); everything else is added on top of it. "why" is a note for people.
 "refs" (optional) is a list of reference photos, for all photos or inside one photo ([] for none). Each edit is then measured against them and shown beside them in _reference.jpg.
 "preset" (optional) is a preset or LUT file the user has (.xmp, .lrtemplate, .lcpreset or .cube), "preset_amount" its strength from 0 to 200 (default 100); the rest of the recipe goes on top.
+"zoom" (optional) is a list of [x, y] points, as fractions of the full frame, for faces and hands to show at full size.
 "strength" (default 1) scales colour, effects, contrast, masks and the preset together; exposure, curve and white balance stay. "angle" levels the photo.
 Writes OUTDIR/<name>.jpg, _grid.jpg, _compare.jpg (camera's own picture | previous | new), _blind.jpg (camera and new in random order, answers in
-_settings/_blind_answers.txt), _maskcheck.jpg; the previous version and its settings go to OUTDIR/_previous. Prints what the edit lost against an untouched render.
+_settings/_blind_answers.txt), _maskcheck.jpg, _zoom.jpg (unshrunk squares, one row per photo: a dark smooth area, then the "zoom" points); the previous version and its settings go to OUTDIR/_previous. Prints what the edit lost against an untouched render.
 --pullback changes no finished photo; it writes _pullback.jpg (now | 15% weaker).
 --lut saves the colour and contrast of one photo's recipe as a LUT for other photos and video. It prints what a LUT cannot hold.
 """
@@ -25,7 +26,7 @@ from PIL import Image, ImageChops, ImageEnhance, ImageOps, ImageStat
 
 CLI = shutil.which("lightcraft-cli") or r"C:\Program Files\ArtCraft\LightCraft\lightcraft-cli.exe"
 LOOKS = Path(__file__).parent.parent / "looks"
-OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength", "refs", "preset", "preset_amount"}
+OURS = {"name", "raw", "wb", "crop", "size", "look", "why", "masks", "flip_v", "angle", "strength", "refs", "preset", "preset_amount", "zoom"}
 PICTURES = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp")
 PHOTOS = (".arw", ".cr2", ".cr3", ".nef", ".nrw", ".raf", ".orf", ".rw2", ".pef", ".srw", ".rwl", ".iiq", ".dng", ".heic", ".heif", *PICTURES)  # RAW first: it wins over a JPG of the same name
 STYLE = ("color", "mixer", "bw_mix", "grading", "effects", "calibration", "vignette", "grain")
@@ -233,7 +234,7 @@ def report(name, p, s, iso, tilt, untouched, lost_settings, new):
     if white > uw + .5:
         print(f"  CHECK whites: only {uw:.1f}% before the edit. Lower exposure, whites or the bright end of the curve.")
     if iso >= 1000 and noise < 30:
-        print("  CHECK noise: zoom to 100% on a dark, smooth area. If it is speckled, try nr_luminance 40 to 50.")
+        print("  CHECK noise: look at a dark, smooth area at 100% (_zoom.jpg, without size). If it is speckled, try nr_luminance 40 to 50.")
     if "angle" not in p and abs(tilt) >= 1:
         print(f'  CHECK level: may lean. Try "angle": {tilt:.1f} and look; the guess is often wrong, so set "angle": 0 if the photo is fine as it is.')
 
@@ -374,6 +375,27 @@ def rgb(f):
     return Image.open(f).convert("RGB")
 
 
+def dark_smooth(im, side):
+    """Top left corner of the dark square with the least detail, where noise is easiest to see. Pure black is skipped: it hides noise."""
+    tiles = []
+    for y in range(0, im.height - side + 1, side // 2):
+        for x in range(0, im.width - side + 1, side // 2):
+            t = ImageStat.Stat(im.crop((x, y, x + side, y + side)).convert("L").resize((30, 30), Image.Resampling.BOX))  # shrunk, so noise does not count as detail
+            tiles.append((not 8 <= t.mean[0] <= 70, t.stddev[0] if 8 <= t.mean[0] <= 70 else abs(t.mean[0] - 40), x, y))
+    return min(tiles)[2:]
+
+
+def closeups(im, p):
+    """Unshrunk squares of a finished photo: the dark smooth one, then one round each "zoom" point (angle and flip are not followed)."""
+    side = min(600, *im.size)
+    x0, y0, x1, y1 = p.get("crop", [0, 0, 1, 1])
+    corners = [dark_smooth(im, side)]
+    for x, y in p.get("zoom", []):
+        cx, cy = (x - x0) / (x1 - x0) * im.width, (y - y0) / (y1 - y0) * im.height
+        corners.append((int(min(max(cx - side / 2, 0), im.width - side)), int(min(max(cy - side / 2, 0), im.height - side))))
+    return [im.crop((x, y, x + side, y + side)) for x, y in corners]
+
+
 def main(recipes, out, ids, weaker=False):
     r, out = json.loads(Path(recipes).read_text(encoding="utf-8")), Path(out).resolve()
     ids = ids or list(r["photos"])
@@ -407,6 +429,11 @@ def main(recipes, out, ids, weaker=False):
     sheet([im for new, old, cam, _ in done for im in ([cam, rgb(old) if old else None, rgb(new)] if before else [cam, rgb(new)])], 3 if before else 2, (700, 700), out / "_compare.jpg")
     if most := max(map(len, refs.values())):
         sheet([im for i, (f, *_) in zip(ids, done) if refs[i] for im in [rgb(f), *refs[i], *[None] * (most - len(refs[i]))]], most + 1, (700, 700), out / "_reference.jpg")
+    rows = [closeups(rgb(f), r["photos"][i]) for i, (f, *_) in zip(ids, done)]
+    cols = max(map(len, rows))
+    sheet([im for row in rows for im in [*row, *[None] * (cols - len(row))]], cols, (600, 600), out / "_zoom.jpg")
+    if any(r["photos"][i].get("size") for i in ids):
+        print('CHECK zoom: "size" is set, so noise cannot be judged in _zoom.jpg; remove it and render again.')
     if blind:
         sheet(blind, 2, (900, 900), out / "_blind.jpg")
         (tmp / "_blind_answers.txt").write_text("\n".join(answers), encoding="utf-8")
@@ -454,6 +481,11 @@ def selftest():
             raise AssertionError("a misspelled setting name was accepted")
         except SystemExit:
             pass
+    big = Image.new("RGB", (1800, 1200), (200, 200, 200))
+    big.paste((30, 30, 30), (1200, 600, 1800, 1200))
+    assert dark_smooth(big, 600) == (1200, 600), "the close-up must find the dark smooth area"
+    got = closeups(big, {"crop": [0.5, 0, 1, 1], "zoom": [[1, 1], [0, 0]]})
+    assert [c.getpixel((300, 300)) for c in got] == [(30, 30, 30), (30, 30, 30), (200, 200, 200)] and all(c.size == (600, 600) for c in got)
     try:
         settings({"name": "x"}, None)
         raise AssertionError("a recipe without a look was accepted")

@@ -65,9 +65,9 @@ Paid presets are somebody's work. Never look for leaked copies, never add a boug
 ## Check before showing
 
 - **Better than the camera?** In `_compare.jpg` the left picture is what the camera made by itself. The edit has to be clearly better, not just different. Look for what it lost: a face that was easier to see, a colour that changed, a softer sky.
-- **Noise:** the looks barely remove any. In dark photos (ISO 1000 and up) that were brightened, zoom to 100% on a dark, smooth area. On an ISO 1250 stage photo, `nr_luminance` 50 cleaned it and 80 smeared the hair. Grain added on purpose is not noise.
+- **Noise:** the looks barely remove any. In dark photos (ISO 1000 and up) that were brightened, look at the dark, smooth square in `_zoom.jpg` (full size; render without `"size"`). On an ISO 1250 stage photo, `nr_luminance` 50 cleaned it and 80 smeared the hair. Grain added on purpose is not noise.
 - **Brightness:** white shirts, sky and skin highlights keep detail. A bright curve also washes out colour, so "overexposed" and "colours don't pop" often have one cause.
-- **Skin:** natural at 100%, no red cast, no blotches, no plastic smoothing.
+- **Skin:** natural at 100% (`"zoom": [[x, y]]` puts faces and hands in `_zoom.jpg`), no red cast, no blotches, no plastic smoothing.
 - **Colour cast:** grey stone, white cloth and clouds look neutral, not purple. Red stays red, not hot pink.
 - **Masks:** open `_maskcheck.jpg` (deliberately too bright and too colourful). Any halo, dark blob, hard start of a stroke or patch of different colour means the mask is not done.
 
